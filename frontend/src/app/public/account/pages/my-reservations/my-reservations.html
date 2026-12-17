@@ -1,0 +1,104 @@
+<!-- Projecteur : la prochaine location -->
+@if (next(); as r) {
+  <article class="spot">
+    <img class="spot-img" [src]="image(r)" [alt]="r.car?.make + ' ' + r.car?.model" />
+    <div class="spot-shade"></div>
+    <div class="spot-body">
+      <span class="spot-eyebrow">Prochaine location · {{ startsIn(r) }}</span>
+      <h2 class="spot-title">{{ r.car?.make }} {{ r.car?.model }}</h2>
+      <p class="spot-dates">
+        {{ r.startAt | date: 'dd/MM/yyyy HH:mm' }} <span aria-hidden="true">→</span>
+        {{ r.endAt | date: 'dd/MM/yyyy HH:mm' }}
+      </p>
+      <div class="spot-foot">
+        <div class="tags">
+          <app-reservation-badge [status]="r.status" />
+          <span class="tag">{{ r.rateType | label: rateLabels }}</span>
+          @if (r.withDriver) {
+            <span class="tag tag-accent">Avec chauffeur</span>
+          }
+        </div>
+        <strong class="spot-total">{{ r.totalPrice | mad }}</strong>
+      </div>
+      <div class="spot-actions">
+        <a [routerLink]="['/account/reservations', r.id]" class="btn-light">Voir le détail</a>
+        <button type="button" class="btn-outline" (click)="store.cancel(r)">Annuler</button>
+      </div>
+    </div>
+  </article>
+}
+
+<!-- Barre : filtre + action -->
+<div class="bar">
+  <div class="seg" role="tablist" aria-label="Filtrer les réservations">
+    <button type="button" role="tab" [class.on]="filter() === 'all'" (click)="filter.set('all')">
+      Toutes <span>{{ counts().all }}</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [class.on]="filter() === 'upcoming'"
+      (click)="filter.set('upcoming')"
+    >
+      À venir <span>{{ counts().upcoming }}</span>
+    </button>
+    <button type="button" role="tab" [class.on]="filter() === 'past'" (click)="filter.set('past')">
+      Passées <span>{{ counts().past }}</span>
+    </button>
+  </div>
+  <a routerLink="/cars" class="btn-main">Réserver une voiture</a>
+</div>
+
+<!-- Liste : une carte par réservation, avec la photo de la voiture -->
+<div class="list">
+  @for (r of rows(); track r.id) {
+    <article class="res">
+      <a class="res-img" [routerLink]="['/account/reservations', r.id]" tabindex="-1">
+        <img [src]="image(r)" [alt]="r.car?.make + ' ' + r.car?.model" loading="lazy" />
+      </a>
+
+      <div class="res-main">
+        <h3 class="res-title">
+          <a [routerLink]="['/account/reservations', r.id]">{{ r.car?.make }} {{ r.car?.model }}</a>
+          <small>#{{ r.id }}</small>
+        </h3>
+        <p class="res-dates">
+          {{ r.startAt | date: 'dd/MM/yyyy HH:mm' }} <span aria-hidden="true">→</span>
+          {{ r.endAt | date: 'dd/MM/yyyy HH:mm' }}
+        </p>
+        <div class="tags">
+          <span class="tag">{{ r.rateType | label: rateLabels }}</span>
+          @if (r.withDriver) {
+            <span class="tag tag-accent">Avec chauffeur</span>
+          }
+        </div>
+      </div>
+
+      <div class="res-side">
+        <app-reservation-badge [status]="r.status" />
+        <strong class="res-total">{{ r.totalPrice | mad }}</strong>
+        <div class="res-actions">
+          <a [routerLink]="['/account/reservations', r.id]" class="btn-light">Voir</a>
+          @if (isUpcoming(r)) {
+            <button type="button" class="btn-outline" (click)="store.cancel(r)">Annuler</button>
+          }
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <div class="empty">
+      @if (store.loading()) {
+        <p>Chargement…</p>
+      } @else if (store.failed()) {
+        <p>Impossible de charger vos réservations.</p>
+      } @else if (counts().all === 0) {
+        <i class="bx bx-car" aria-hidden="true"></i>
+        <h3>Votre première location vous attend</h3>
+        <p>Choisissez une voiture, vos dates, et réservez en quelques clics.</p>
+        <a routerLink="/cars" class="btn-main">Découvrir nos voitures</a>
+      } @else {
+        <p>Aucune réservation dans cette catégorie.</p>
+      }
+    </div>
+  }
+</div>

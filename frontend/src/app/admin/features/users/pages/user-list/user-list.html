@@ -1,0 +1,110 @@
+<app-page-header title="Utilisateurs" [crumbs]="[{ label: 'Utilisateurs' }]" />
+
+<div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+  <div class="top-search">
+    <div class="top-search-group">
+      <span class="input-icon"><i class="ti ti-search"></i></span>
+      <input
+        #search
+        type="text"
+        class="form-control search-table"
+        placeholder="Nom ou email"
+        (input)="store.setFiltersDebounced({ q: search.value })"
+      />
+    </div>
+  </div>
+  <select #role class="form-select w-auto" (change)="store.setRole(role.value)">
+    <option value="">Tous les rôles</option>
+    @for (r of roles; track r) {
+      <option [value]="r">{{ r | label: roleLabels }}</option>
+    }
+  </select>
+  <select #active class="form-select w-auto" (change)="store.setActive(active.value)">
+    <option value="">Tous les statuts</option>
+    <option value="true">Actifs</option>
+    <option value="false">Bannis</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Téléphone</th>
+          <th>Rôle</th>
+          <th>Statut</th>
+          <th>Inscrit le</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of store.items(); track u.id) {
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ u.firstName }} {{ u.lastName }}</div>
+              <small class="text-muted">{{ u.email }}</small>
+            </td>
+            <td>{{ u.phone ?? '-' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.bg-primary]="u.role === 'ADMIN'"
+                [class.bg-secondary]="u.role !== 'ADMIN'"
+              >
+                {{ u.role | label: roleLabels }}
+              </span>
+            </td>
+            <td>
+              @if (u.isActive) {
+                <span class="badge badge-md bg-success-transparent">Actif</span>
+              } @else {
+                <span class="badge badge-md bg-danger-transparent">Banni</span>
+              }
+            </td>
+            <td>{{ u.createdAt | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              @if (u.id !== me()?.id) {
+              <div class="d-flex align-items-center gap-2">
+                <a
+                  [routerLink]="['/admin/users', u.id, 'edit']"
+                  class="btn btn-sm btn-outline-primary"
+                  title="Modifier"
+                >
+                  <i class="ti ti-edit"></i>
+                </a>
+                @if (u.isActive) {
+                  <button type="button" class="btn btn-sm btn-outline-danger" title="Bannir" (click)="setBanned(u, true)">
+                    <i class="ti ti-ban"></i>
+                  </button>
+                } @else {
+                  <button type="button" class="btn btn-sm btn-outline-success" title="Débannir" (click)="setBanned(u, false)">
+                    <i class="ti ti-user-check"></i>
+                  </button>
+                }
+              </div>
+              } @else {
+                <span class="text-muted fs-12">Vous</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr
+            app-empty-row
+            [colspan]="6"
+            [loading]="store.loading()"
+            [failed]="store.failed()"
+            message="Aucun utilisateur trouvé"
+          ></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="store.page()"
+    [total]="store.total()"
+    [limit]="store.limit"
+    (pageChange)="store.goTo($event)"
+  />
+</div>

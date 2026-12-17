@@ -1,0 +1,6 @@
+{{> header}}
+<h2 style="margin:0 0 12px;font-size:20px;">Nouvelle réservation payée</h2>
+<p><strong>{{customerName}}</strong> vient de payer sa réservation : elle est confirmée automatiquement, il reste à préparer la livraison.<br>Email : {{customerEmail}} &middot; Téléphone : {{customerPhone}}</p>
+{{> reservation-summary}}
+<p style="margin:24px 0;"><a href="{{appUrl}}/admin/reservations/{{reservationId}}" style="background:#4361ee;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block;">Ouvrir dans l'administration</a></p>
+{{> footer}}

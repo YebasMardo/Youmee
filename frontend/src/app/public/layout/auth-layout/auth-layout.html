@@ -1,0 +1,39 @@
+<div class="auth-shell">
+  <!-- Full-page photo. Decorative: it is a CSS background, so a missing file just leaves the gradient -->
+  <div class="auth-backdrop" aria-hidden="true">
+    <span class="spark spark-1"></span>
+    <span class="spark spark-2"></span>
+    <span class="spark spark-3"></span>
+    <span class="spark spark-4"></span>
+    <p class="auth-caption">Votre prochaine location<br />commence ici.</p>
+  </div>
+
+  <div class="auth-frame">
+    <section class="auth-card">
+      <header class="auth-top">
+        <a routerLink="/" class="auth-logo" aria-label="Youmee, retour à l’accueil">
+          <img src="site/img/logo-youmee.png" alt="Youmee" width="104" height="104" />
+        </a>
+        @if (switch(); as s) {
+          <p class="auth-switch">
+            <span>{{ s.question }}</span>
+            <a class="auth-pill" [routerLink]="s.link" [queryParams]="s.queryParams">{{
+              s.label
+            }}</a>
+          </p>
+        }
+      </header>
+
+      <main class="auth-content">
+        <router-outlet />
+      </main>
+
+      <footer class="auth-foot">
+        <span>© {{ year }} Youmee</span>
+        <a routerLink="/"
+          ><i class="fe feather-corner-down-left" aria-hidden="true"></i> Retour à l’accueil</a
+        >
+      </footer>
+    </section>
+  </div>
+</div>

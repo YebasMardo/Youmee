@@ -1,0 +1,19 @@
+# Dépendances et builds (tous les sous-projets)
+node_modules/
+dist/
+coverage/
+.angular/cache
+*.log
+
+# Secrets : seuls les .env.example sont versionnés
+.env
+.env.*
+!.env.example
+
+# Fichiers uploadés (images des voitures)
+api/uploads/
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/

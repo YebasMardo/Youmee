@@ -1,0 +1,70 @@
+<div class="card mb-4">
+  <div class="card-header"><h5 class="mb-0">Changer mon mot de passe</h5></div>
+  <div class="card-body">
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="currentPassword">Mot de passe actuel</label>
+          <input
+            id="currentPassword"
+            type="password"
+            class="form-control"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+          />
+          <app-field-error [control]="passwordForm.controls.currentPassword" />
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="newPassword">Nouveau mot de passe</label>
+          <input
+            id="newPassword"
+            type="password"
+            class="form-control"
+            formControlName="newPassword"
+            autocomplete="new-password"
+          />
+          <small>8 caractères minimum, une majuscule et un chiffre.</small>
+          <app-field-error [control]="passwordForm.controls.newPassword" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        Modifier le mot de passe
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header"><h5 class="mb-0">Appareils connectés</h5></div>
+  <div class="card-body">
+    <p>Déconnectez ce navigateur et tous vos autres appareils en une fois.</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="actions.logoutEverywhere()">
+      Me déconnecter partout
+    </button>
+  </div>
+</div>
+
+<div class="card border-danger">
+  <div class="card-header text-danger"><h5 class="mb-0">Supprimer mon compte</h5></div>
+  <div class="card-body">
+    <p>
+      Cette action est définitive. Vos informations personnelles sont effacées ; l’historique de vos
+      réservations est conservé de façon anonyme. Vos réservations à venir doivent d’abord être
+      annulées.
+    </p>
+    <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" novalidate>
+      <div class="mb-3" style="max-width: 360px">
+        <label class="form-label" for="deletePassword">Confirmez avec votre mot de passe</label>
+        <input
+          id="deletePassword"
+          type="password"
+          class="form-control"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <app-field-error [control]="deleteForm.controls.password" />
+      </div>
+      <button type="submit" class="btn btn-danger" [disabled]="busy()">Supprimer mon compte</button>
+    </form>
+  </div>
+</div>

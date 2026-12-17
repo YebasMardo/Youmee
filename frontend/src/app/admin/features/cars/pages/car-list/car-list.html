@@ -1,0 +1,143 @@
+<app-page-header title="Voitures" [crumbs]="[{ label: 'Voitures' }]">
+  <a
+    *appCan="'cars:create'"
+    routerLink="/admin/cars/new"
+    class="btn btn-primary d-flex align-items-center"
+  >
+    <i class="ti ti-plus me-2"></i>Ajouter une voiture
+  </a>
+</app-page-header>
+
+<div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+  <div class="top-search">
+    <div class="top-search-group">
+      <span class="input-icon"><i class="ti ti-search"></i></span>
+      <input
+        #search
+        type="text"
+        class="form-control search-table"
+        placeholder="Rechercher une voiture"
+        (input)="store.setFiltersDebounced({ q: search.value })"
+      />
+    </div>
+  </div>
+  <select #category class="form-select w-auto" (change)="store.setCategory(category.value)">
+    <option value="">Toutes les catégories</option>
+    @for (c of categories; track c) {
+      <option [value]="c">{{ c | label: categoryLabels }}</option>
+    }
+  </select>
+  <select #sort class="form-select w-auto" (change)="store.setSort(sort.value)">
+    <option value="newest">Plus récentes</option>
+    <option value="price_asc">Prix croissant</option>
+    <option value="price_desc">Prix décroissant</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Véhicule</th>
+          <th>Catégorie</th>
+          <th>Prix/Jour</th>
+          <th>Prix/Heure</th>
+          <th>Avec chauffeur</th>
+          <th>Images</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (car of store.items(); track car.id) {
+          <tr>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="avatar avatar-sm flex-shrink-0 me-2">
+                  @if (car.images | primaryImage; as url) {
+                    <img [src]="url | fileUrl" [alt]="car.make + ' ' + car.model" class="rounded" />
+                  } @else {
+                    <img src="admin/assets/img/icons/car.svg" alt="" class="rounded" />
+                  }
+                </div>
+                <div>
+                  <strong>{{ car.make }} {{ car.model }}</strong>
+                  <div>
+                    <small class="text-muted">{{ car.slug }}</small>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge bg-info">{{ car.category | label: categoryLabels }}</span>
+            </td>
+            <td>
+              <strong>{{ car.pricePerDay | mad }}</strong>
+            </td>
+            <td>
+              <strong>{{ car.pricePerHour | mad }}</strong>
+            </td>
+            <td>
+              @if (car.pricePerDayWithDriver !== null) {
+                <strong>{{ car.pricePerDayWithDriver | mad }}</strong>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>{{ car.images.length }}</td>
+            <td>
+              @if (car.isActive) {
+                <span class="badge badge-md bg-success-transparent">Actif</span>
+              } @else {
+                <span class="badge badge-md bg-secondary-transparent">Inactif</span>
+              }
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <a
+                  [routerLink]="['/admin/cars', car.id]"
+                  class="btn btn-sm btn-outline-secondary"
+                  title="Voir"
+                >
+                  <i class="ti ti-eye"></i>
+                </a>
+                <a
+                  *appCan="'cars:update'"
+                  [routerLink]="['/admin/cars', car.id, 'edit']"
+                  class="btn btn-sm btn-outline-primary"
+                  title="Éditer"
+                >
+                  <i class="ti ti-edit"></i>
+                </a>
+                <button
+                  *appCan="'cars:delete'"
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  title="Supprimer"
+                  (click)="store.remove(car)"
+                >
+                  <i class="ti ti-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr
+            app-empty-row
+            [colspan]="8"
+            [loading]="store.loading()"
+            [failed]="store.failed()"
+            message="Aucune voiture trouvée"
+          ></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="store.page()"
+    [total]="store.total()"
+    [limit]="store.limit"
+    (pageChange)="store.goTo($event)"
+  />
+</div>

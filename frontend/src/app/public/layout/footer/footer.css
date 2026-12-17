@@ -1,0 +1,13 @@
+/*
+ * The theme paints footer links and the copyright #676767 on a near-black background
+ * (contrast 2.9:1, hard to read). Lighter greys keep the theme's look and pass 4.5:1.
+ * Not encapsulated on purpose: these rules must out-rank the theme's stylesheet, and the
+ * `app-site-footer` prefix keeps them away from the admin footer.
+ */
+app-site-footer .footer .footer-menu ul li a,
+app-site-footer .footer .footer-contact .footer-contact-info .footer-address .addr-info a {
+  color: #c9c8c5;
+}
+app-site-footer .footer .footer-bottom .copyright .copyright-text p {
+  color: #a9a8a4;
+}

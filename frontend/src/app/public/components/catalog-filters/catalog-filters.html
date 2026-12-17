@@ -1,0 +1,139 @@
+<div class="backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+
+<aside class="panel" aria-label="Filtres">
+  <header class="panel-head">
+    <h5 class="panel-title">Filtres</h5>
+    @if (activeCount() > 0) {
+      <button type="button" class="link-btn" (click)="reset()">Réinitialiser</button>
+    }
+    <button type="button" class="close-btn" aria-label="Fermer les filtres" (click)="closed.emit()">
+      <i class="fas fa-times"></i>
+    </button>
+  </header>
+
+  <div class="panel-body">
+    <!-- Recherche -->
+    <section class="group">
+      <label class="group-title" for="f-q">Recherche</label>
+      <div class="search-field">
+        <input
+          #search
+          id="f-q"
+          type="search"
+          class="form-control"
+          placeholder="Marque ou modèle…"
+          [value]="query().q ?? ''"
+          (input)="nav.updateDebounced({ q: search.value })"
+        />
+        <i class="feather-search" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <!-- Catégorie -->
+    <section class="group">
+      <h6 class="group-title">Catégorie</h6>
+      <div class="options">
+        <label class="option">
+          <input
+            type="radio"
+            name="f-category"
+            [checked]="!query().category"
+            (change)="nav.update({ category: '' })"
+          />
+          <span>Toutes</span>
+        </label>
+        @for (c of categories; track c) {
+          <label class="option">
+            <input
+              type="radio"
+              name="f-category"
+              [checked]="query().category === c"
+              (change)="nav.update({ category: c })"
+            />
+            <span>{{ c | label: categoryLabels }}</span>
+          </label>
+        }
+      </div>
+    </section>
+
+    <!-- Chauffeur -->
+    <section class="group">
+      <h6 class="group-title">Chauffeur</h6>
+      <label class="option">
+        <input
+          #driver
+          type="checkbox"
+          [checked]="!!query().withDriver"
+          (change)="nav.update({ withDriver: driver.checked ? 'true' : '' })"
+        />
+        <span>Avec chauffeur uniquement</span>
+      </label>
+    </section>
+
+    <!-- Prix -->
+    <section class="group">
+      <h6 class="group-title">Prix par jour (MAD)</h6>
+      <div class="pair">
+        <input
+          #min
+          type="number"
+          min="0"
+          inputmode="numeric"
+          class="form-control"
+          placeholder="Min"
+          aria-label="Prix minimum par jour"
+          [value]="query().minPrice ?? ''"
+          (input)="nav.updateDebounced({ minPrice: min.value, maxPrice: max.value })"
+        />
+        <span class="dash" aria-hidden="true">–</span>
+        <input
+          #max
+          type="number"
+          min="0"
+          inputmode="numeric"
+          class="form-control"
+          placeholder="Max"
+          aria-label="Prix maximum par jour"
+          [value]="query().maxPrice ?? ''"
+          (input)="nav.updateDebounced({ minPrice: min.value, maxPrice: max.value })"
+        />
+      </div>
+    </section>
+
+    <!-- Disponibilité -->
+    <section class="group">
+      <h6 class="group-title">Disponibilité</h6>
+      <label class="field-label" for="f-from">Du</label>
+      <input
+        #from
+        id="f-from"
+        type="date"
+        class="form-control mb-2"
+        [value]="query().availableFrom ?? ''"
+        (change)="nav.update({ availableFrom: from.value, availableTo: to.value })"
+      />
+      <label class="field-label" for="f-to">Au</label>
+      <input
+        #to
+        id="f-to"
+        type="date"
+        class="form-control"
+        [value]="query().availableTo ?? ''"
+        [min]="query().availableFrom ?? ''"
+        (change)="nav.update({ availableFrom: from.value, availableTo: to.value })"
+      />
+    </section>
+  </div>
+
+  <footer class="panel-foot">
+    <button type="button" class="btn btn-primary w-100" (click)="closed.emit()">
+      @if (total() === undefined) {
+        Voir les résultats
+      } @else if (total() === 0) {
+        Aucun résultat
+      } @else {
+        Voir {{ total() }} voiture{{ total() === 1 ? '' : 's' }}
+      }
+    </button>
+  </footer>
+</aside>

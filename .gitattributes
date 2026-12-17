@@ -1,0 +1,7 @@
+# Fins de ligne cohérentes entre Windows et Linux
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.ico binary

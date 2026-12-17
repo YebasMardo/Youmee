@@ -1,0 +1,133 @@
+@if (reservation.value(); as r) {
+  <app-page-header
+    [title]="'Réservation #' + r.id"
+    [crumbs]="[{ label: 'Réservations', link: '/admin/reservations' }, { label: '#' + r.id }]"
+  >
+    <ng-container *appCan="'reservations:update'">
+      @for (next of nextStatuses[r.status]; track next) {
+        <button
+          type="button"
+          class="btn d-flex align-items-center"
+          [class]="statusActions[next].button"
+          (click)="changeStatus(r, next)"
+        >
+          <i class="ti me-2" [class]="statusActions[next].icon"></i>{{ statusActions[next].label }}
+        </button>
+      }
+      <a
+        [routerLink]="['/admin/reservations', r.id, 'edit']"
+        class="btn btn-primary d-flex align-items-center"
+      >
+        <i class="ti ti-edit me-2"></i>Éditer
+      </a>
+    </ng-container>
+    <button
+      *appCan="'reservations:delete'"
+      type="button"
+      class="btn btn-danger d-flex align-items-center"
+      (click)="remove(r)"
+    >
+      <i class="ti ti-trash me-2"></i>Supprimer
+    </button>
+  </app-page-header>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Informations Client</h5></div>
+        <div class="card-body">
+          @if (r.user; as user) {
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label text-muted">Nom</label>
+                <p class="text-dark fw-semibold">{{ user.firstName }} {{ user.lastName }}</p>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label text-muted">Email</label>
+                <p class="text-dark fw-semibold">
+                  <a [href]="'mailto:' + user.email">{{ user.email }}</a>
+                </p>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label text-muted">Téléphone</label>
+                <p class="text-dark fw-semibold">{{ user.phone ?? '-' }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Détails de la réservation</h5></div>
+        <div class="card-body">
+          <div class="row">
+            @if (r.car; as car) {
+              <div class="col-md-6 mb-3">
+                <label class="form-label text-muted">Voiture</label>
+                <p class="text-dark fw-semibold">
+                  <a [routerLink]="['/admin/cars', car.id]">{{ car.make }} {{ car.model }}</a>
+                </p>
+              </div>
+            }
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Lieu de livraison</label>
+              <p class="text-dark fw-semibold">{{ r.deliveryLocation }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Début</label>
+              <p class="text-dark fw-semibold">{{ r.startAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Fin</label>
+              <p class="text-dark fw-semibold">{{ r.endAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Tarif</label>
+              <p class="text-dark fw-semibold">
+                {{ r.rateType | label: rateLabels }}
+                @if (r.withDriver) {
+                  <span class="badge bg-info ms-1">Avec chauffeur</span>
+                }
+              </p>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label text-muted">Prix unitaire</label>
+              <p class="text-dark fw-semibold">{{ r.unitPrice | mad }}</p>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label text-muted">Prix total</label>
+              <p class="text-dark fw-semibold">{{ r.totalPrice | mad }}</p>
+            </div>
+          </div>
+          <label class="form-label text-muted">Notes</label>
+          <p class="text-dark mb-0">{{ r.notes ?? '-' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Statut</h5></div>
+        <div class="card-body">
+          <div class="mb-3"><app-status-badge [status]="r.status" /></div>
+          <div class="mb-3">
+            <label class="form-label text-muted">Créée le</label>
+            <p class="text-dark fw-semibold">{{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+          <div class="mb-0">
+            <label class="form-label text-muted">Modifiée le</label>
+            <p class="text-dark fw-semibold mb-0">{{ r.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <app-page-header
+    title="Réservation"
+    [crumbs]="[{ label: 'Réservations', link: '/admin/reservations' }]"
+  />
+  @if (reservation.isLoading()) {
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+  }
+}

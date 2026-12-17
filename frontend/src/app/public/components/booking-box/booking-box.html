@@ -1,0 +1,118 @@
+<div class="review-sec mt-0">
+  <div class="review-header"><h4>Tarifs</h4></div>
+
+  <form [formGroup]="store.form" (ngSubmit)="store.openRecap()" novalidate>
+    <div class="mb-3">
+      <label class="booking_custom_check bookin-check-2">
+        <input type="radio" value="DAY" formControlName="option" />
+        <span class="booking_checkmark">
+          <span class="checked-title">Par jour</span>
+          <span class="price-rate">{{ car().pricePerDay | mad }}</span>
+        </span>
+      </label>
+      <label class="booking_custom_check bookin-check-2">
+        <input type="radio" value="HOUR" formControlName="option" />
+        <span class="booking_checkmark">
+          <span class="checked-title">Par heure</span>
+          <span class="price-rate">{{ car().pricePerHour | mad }}</span>
+        </span>
+      </label>
+      @if (store.driverOffered()) {
+        <label class="booking_custom_check bookin-check-2">
+          <input type="radio" value="DRIVER" formControlName="option" />
+          <span class="booking_checkmark">
+            <span class="checked-title">Avec chauffeur (par jour)</span>
+            <span class="price-rate">{{ car().pricePerDayWithDriver | mad }}</span>
+          </span>
+        </label>
+      }
+    </div>
+
+    <div class="location-content">
+      <ul>
+        <li class="column-group-main">
+          <div class="input-block">
+            <label for="startAt">Début</label>
+            <input
+              id="startAt"
+              type="datetime-local"
+              class="form-control"
+              formControlName="startAt"
+            />
+          </div>
+        </li>
+        <li class="column-group-main">
+          <div class="input-block">
+            <label for="endAt">Fin</label>
+            <input id="endAt" type="datetime-local" class="form-control" formControlName="endAt" />
+          </div>
+        </li>
+        <li class="column-group-main">
+          <div class="input-block">
+            <label for="deliveryLocation">Lieu de livraison</label>
+            <input
+              id="deliveryLocation"
+              class="form-control"
+              formControlName="deliveryLocation"
+              placeholder="Adresse, aéroport, gare..."
+            />
+          </div>
+        </li>
+        <li class="column-group-main">
+          <div class="input-block">
+            <label for="notes">Notes (facultatif)</label>
+            <textarea id="notes" class="form-control" rows="2" formControlName="notes"></textarea>
+          </div>
+        </li>
+      </ul>
+
+      @if (store.quote.value(); as q) {
+        <div class="alert alert-light border mb-3">
+          <div class="d-flex justify-content-between">
+            <span
+              >{{ q.units }} {{ q.rateType === 'HOUR' ? 'heure(s)' : 'jour(s)' }} ×
+              {{ q.unitPrice | mad }}</span
+            >
+          </div>
+          <div class="d-flex justify-content-between fw-bold fs-5 mt-1">
+            <span>Total estimé</span><span>{{ q.totalPrice | mad }}</span>
+          </div>
+        </div>
+      } @else if (store.quote.isLoading()) {
+        <p class="text-center">Calcul du prix…</p>
+      } @else {
+        <p class="small">Choisissez vos dates pour voir le prix.</p>
+      }
+
+      <div class="search-btn">
+        @if (auth.isLoggedIn()) {
+          <button
+            type="submit"
+            class="btn btn-primary check-available w-100"
+            [disabled]="!store.canBook() || store.booking()"
+          >
+            Réserver
+          </button>
+          @if (store.quote.value() && !store.canBook()) {
+            <p class="small mt-2 mb-0">Indiquez le lieu de livraison pour réserver.</p>
+          }
+        } @else {
+          <a
+            class="btn btn-primary check-available w-100"
+            routerLink="/login"
+            [queryParams]="{ returnUrl: '/cars/' + car().slug }"
+          >
+            Se connecter pour réserver
+          </a>
+          <p class="small text-center mt-2 mb-0">
+            Pas de compte ?
+            <a routerLink="/register" [queryParams]="{ returnUrl: '/cars/' + car().slug }"
+              >Créez-en un</a
+            >
+          </p>
+        }
+      </div>
+    </div>
+  </form>
+  <app-booking-modal />
+</div>

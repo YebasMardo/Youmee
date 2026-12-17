@@ -1,0 +1,55 @@
+<div class="acct">
+  <!-- Hero : bonjour + chiffres -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="hello">
+        Bonjour, <strong>{{ firstName() }}</strong>
+      </p>
+      @if (nextTrip(); as trip) {
+        <h1 class="headline">
+          Votre prochaine location&nbsp;: <span class="hl">{{ trip.car }}</span>
+          <span class="when">{{ trip.when }}</span>
+        </h1>
+      } @else {
+        <h1 class="headline">Prêt pour votre prochain trajet&nbsp;?</h1>
+      }
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-value">{{ stats().upcoming }}</span>
+          <span class="stat-label">À venir</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">{{ stats().completed }}</span>
+          <span class="stat-label">Terminées</span>
+        </div>
+        <div class="stat stat-wide">
+          <span class="stat-value">{{ stats().booked | mad }}</span>
+          <span class="stat-label">Total réservé</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Onglets -->
+  <nav class="tabs-bar" aria-label="Mon compte">
+    <div class="wrap tabs-row">
+      <div class="tabs">
+        <a routerLink="reservations" routerLinkActive="is-active">Mes réservations</a>
+        <a routerLink="profile" routerLinkActive="is-active">Mon profil</a>
+        <a routerLink="security" routerLinkActive="is-active">Sécurité</a>
+      </div>
+      <div class="tabs-extra">
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" class="link">Back-office</a>
+        }
+        <button type="button" class="link" (click)="auth.logout()">Déconnexion</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap page">
+    <router-outlet />
+  </main>
+</div>

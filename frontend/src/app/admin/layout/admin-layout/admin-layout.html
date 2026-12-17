@@ -1,0 +1,18 @@
+<div class="main-wrapper" [class.slide-nav]="layout.mobileOpen()">
+  <app-header />
+  <app-sidebar />
+
+  <div class="page-wrapper">
+    <div class="content pb-0">
+      <router-outlet />
+    </div>
+    <app-footer />
+  </div>
+</div>
+
+<div
+  class="sidebar-overlay"
+  [class.opened]="layout.mobileOpen()"
+  (click)="layout.closeMobile()"
+></div>
+<app-confirm-modal />

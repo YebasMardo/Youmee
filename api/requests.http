@@ -1,0 +1,38 @@
+@api = http://localhost:3000/api
+
+### Register -> 201
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "email": "john@example.com", "password": "Secret123", "firstName": "John", "lastName": "Doe" }
+
+### Role injection -> 400 (unknown key rejected)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "email": "evil@example.com", "password": "Secret123", "firstName": "Evil", "lastName": "User", "role": "ADMIN" }
+
+### Login -> 200 (sets the refresh_token cookie)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@youmee.com", "password": "Admin1234" }
+
+### Refresh -> 200 (needs the cookie and Origin header)
+POST {{api}}/auth/refresh
+Origin: http://localhost:4200
+
+### Current user -> 200 (paste the accessToken)
+GET {{api}}/auth/me
+Authorization: Bearer <accessToken>
+
+### Change password -> 204 (revokes every session)
+PATCH {{api}}/auth/password
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{ "currentPassword": "Admin1234", "newPassword": "NewSecret123" }
+
+### Logout -> 204
+POST {{api}}/auth/logout
+Authorization: Bearer <accessToken>

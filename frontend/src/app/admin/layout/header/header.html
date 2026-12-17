@@ -1,0 +1,104 @@
+<div class="header">
+  <div class="main-header">
+    <div class="header-left">
+      <a routerLink="/admin" class="logo">
+        <img src="img/logo-youmee.png" alt="Youmee" />
+      </a>
+      <a routerLink="/admin" class="dark-logo">
+        <img src="img/logo-youmee_2.png" alt="Youmee" />
+      </a>
+    </div>
+
+    <a
+      id="mobile_btn"
+      class="mobile_btn"
+      href="javascript:void(0);"
+      (click)="layout.toggleMobile()"
+    >
+      <span class="bar-icon"><span></span><span></span><span></span></span>
+    </a>
+
+    <div class="header-user">
+      <div class="nav user-menu nav-list">
+        <div class="me-auto d-flex align-items-center" id="header-search">
+          <a id="toggle_btn" href="javascript:void(0);" (click)="layout.toggleMini()">
+            <i class="ti ti-menu-deep"></i>
+          </a>
+          <div class="add-dropdown">
+            <a
+              *appCan="'cars:create'"
+              routerLink="/admin/cars/new"
+              class="btn btn-dark d-inline-flex align-items-center"
+            >
+              <i class="ti ti-plus me-1"></i>Ajouter une voiture
+            </a>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center header-icons">
+          @if (auth.user(); as user) {
+            <div class="dropdown profile-dropdown">
+              <a
+                href="javascript:void(0);"
+                class="d-flex align-items-center"
+                data-bs-toggle="dropdown"
+                data-bs-auto-close="outside"
+              >
+                <span class="avatar avatar-sm">
+                  <img
+                    src="admin/assets/img/profiles/avatar-05.jpg"
+                    alt=""
+                    class="img-fluid rounded-circle"
+                  />
+                </span>
+              </a>
+              <div class="dropdown-menu">
+                <div class="profileset d-flex align-items-center">
+                  <span class="user-img me-2">
+                    <img src="admin/assets/img/profiles/avatar-05.jpg" alt="" />
+                  </span>
+                  <div>
+                    <h6 class="fw-semibold mb-1">{{ user.firstName }} {{ user.lastName }}</h6>
+                    <p class="fs-13">{{ user.email }}</p>
+                  </div>
+                </div>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  routerLink="/admin/account/password"
+                >
+                  <i class="ti ti-exchange me-2"></i>Changer le mot de passe
+                </a>
+                <div class="dropdown-divider my-2"></div>
+                <a
+                  class="dropdown-item logout d-flex align-items-center justify-content-between"
+                  href="javascript:void(0);"
+                  (click)="auth.logout(adminLogin)"
+                >
+                  <span><i class="ti ti-logout me-2"></i>Déconnexion</span>
+                  <i class="ti ti-chevron-right"></i>
+                </a>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown mobile-user-menu">
+      <a
+        href="javascript:void(0);"
+        class="nav-link dropdown-toggle"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+      >
+        <i class="fa fa-ellipsis-v"></i>
+      </a>
+      <div class="dropdown-menu dropdown-menu-end">
+        <a class="dropdown-item" routerLink="/admin/account/password">Mot de passe</a>
+        <a class="dropdown-item" href="javascript:void(0);" (click)="auth.logout(adminLogin)"
+          >Déconnexion</a
+        >
+      </div>
+    </div>
+  </div>
+</div>

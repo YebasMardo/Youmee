@@ -1,0 +1,79 @@
+@if (confirm.pending(); as p) {
+  <div class="cm" [class.is-leaving]="leaving()" [attr.data-tone]="p.tone">
+    <div class="cm-backdrop" (click)="answer(false)"></div>
+
+    <div
+      class="cm-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="cm-title"
+      aria-describedby="cm-msg"
+    >
+      <!-- Photo (optionnelle) + pastille d'icône à cheval sur le bord -->
+      @if (p.image) {
+        <div class="cm-photo">
+          <img [src]="p.image" alt="" />
+          <div class="cm-photo-shade"></div>
+        </div>
+      }
+
+      <div class="cm-badge" [class.on-photo]="!!p.image" aria-hidden="true">
+        <span class="cm-ring"></span>
+        <svg viewBox="0 0 24 24" class="cm-icon">
+          @switch (p.tone) {
+            @case ('success') {
+              <path pathLength="1" d="M5 12.8l4.4 4.4L19 7.6" />
+            }
+            @case ('danger') {
+              <path pathLength="1" d="M4 7h16" />
+              <path pathLength="1" d="M9 7V4.5h6V7" />
+              <path pathLength="1" d="M6.5 7l.9 12.5h9.2L17.5 7" />
+              <path pathLength="1" d="M10 11v5M14 11v5" />
+            }
+            @default {
+              <path pathLength="1" d="M12 10.5V16" />
+              <path pathLength="1" d="M12 7.6v.01" />
+            }
+          }
+        </svg>
+      </div>
+
+      <div class="cm-body">
+        <h2 id="cm-title" class="cm-title">{{ p.title }}</h2>
+        <p id="cm-msg" class="cm-msg">{{ p.message }}</p>
+
+        @if (p.details?.length) {
+          <div class="cm-facts">
+            <dl class="cm-grid">
+              @for (d of p.details; track d.label) {
+                @if (!d.emphasis) {
+                  <div class="cm-fact">
+                    <dt>{{ d.label }}</dt>
+                    <dd>{{ d.value }}</dd>
+                  </div>
+                }
+              }
+            </dl>
+            @for (d of p.details; track d.label) {
+              @if (d.emphasis) {
+                <div class="cm-total">
+                  <span>{{ d.label }}</span>
+                  <strong>{{ d.value }}</strong>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <div class="cm-actions">
+        <button #safe type="button" class="cm-btn cm-btn-ghost" (click)="answer(false)">
+          {{ p.cancelLabel ?? 'Annuler' }}
+        </button>
+        <button #main type="button" class="cm-btn cm-btn-main" (click)="answer(true)">
+          {{ p.confirmLabel ?? 'Confirmer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,125 @@
+<div class="main-wrapper">
+  <app-breadcrumb-bar title="Contactez-nous" [crumbs]="[{ label: 'Contact' }]" />
+
+  <section class="contact-section">
+    <div class="container">
+      <div class="contact-info-area">
+        <div class="row">
+          <div class="col-lg-3 col-md-6 col-12 d-flex">
+            <div class="single-contact-info flex-fill">
+              <span><i class="feather-phone-call"></i></span>
+              <h3>Téléphone</h3>
+              <a [href]="site.phoneHref">{{ site.phone }}</a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 col-12 d-flex">
+            <div class="single-contact-info flex-fill">
+              <span><i class="feather-mail"></i></span>
+              <h3>Email</h3>
+              <a [href]="'mailto:' + site.email">{{ site.email }}</a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 col-12 d-flex">
+            <div class="single-contact-info flex-fill">
+              <span><i class="feather-map-pin"></i></span>
+              <h3>Localisation</h3>
+              <a href="javascript:void(0);">{{ site.city }}</a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 col-12 d-flex">
+            <div class="single-contact-info flex-fill">
+              <span><i class="feather-clock"></i></span>
+              <h3>Horaires</h3>
+              <a href="javascript:void(0);">{{ site.hours }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-info-area">
+        <div class="row">
+          <div class="col-lg-6 d-flex">
+            <img src="site/img/contact-info.jpg" class="img-fluid" alt="Contact" />
+          </div>
+          <div class="col-lg-6">
+            @if (sent()) {
+              <div class="alert alert-success mt-4" role="alert">
+                <h4 class="alert-heading">Message envoyé</h4>
+                <p class="mb-3">Merci ! Nous vous répondons dès que possible.</p>
+                <button type="button" class="btn btn-light btn-sm" (click)="sent.set(false)">
+                  Envoyer un autre message
+                </button>
+              </div>
+            } @else {
+              <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+                <div class="row">
+                  <h1>Entrer en contact</h1>
+                  @if (car(); as slug) {
+                    <p>
+                      À propos de la voiture : <strong>{{ slug }}</strong>
+                    </p>
+                  }
+                  <div class="col-md-12">
+                    <div class="input-block">
+                      <label for="c-name">Nom <span class="text-danger">*</span></label>
+                      <input
+                        id="c-name"
+                        type="text"
+                        class="form-control"
+                        formControlName="name"
+                        placeholder="Votre nom complet"
+                      />
+                      <app-field-error [control]="form.controls.name" />
+                    </div>
+                  </div>
+                  <div class="col-md-12">
+                    <div class="input-block">
+                      <label for="c-email">Email <span class="text-danger">*</span></label>
+                      <input
+                        id="c-email"
+                        type="email"
+                        class="form-control"
+                        formControlName="email"
+                        placeholder="Votre email"
+                      />
+                      <app-field-error [control]="form.controls.email" />
+                    </div>
+                  </div>
+                  <div class="col-md-12">
+                    <div class="input-block">
+                      <label for="c-phone">Téléphone</label>
+                      <input
+                        id="c-phone"
+                        type="text"
+                        class="form-control"
+                        formControlName="phone"
+                        placeholder="Votre numéro"
+                      />
+                      <app-field-error [control]="form.controls.phone" />
+                    </div>
+                  </div>
+                  <div class="col-md-12">
+                    <div class="input-block">
+                      <label for="c-message">Message <span class="text-danger">*</span></label>
+                      <textarea
+                        id="c-message"
+                        class="form-control"
+                        rows="6"
+                        formControlName="message"
+                        placeholder="Votre message ou demande de réservation"
+                      ></textarea>
+                      <app-field-error [control]="form.controls.message" />
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="btn contact-btn" [disabled]="sending()">
+                  {{ sending() ? 'Envoi…' : 'Envoyer la demande' }}
+                </button>
+              </form>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

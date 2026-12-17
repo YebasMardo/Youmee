@@ -1,0 +1,235 @@
+/*
+ * Layout and motion of the catalogue filters. Colours reuse the public theme's palette
+ * (text #676767, dark #201F1D, accent #FFA633) so the sidebar belongs to the page.
+ */
+:host {
+  --ease-drawer: cubic-bezier(
+    0.32,
+    0.72,
+    0,
+    1
+  ); /* strong ease-out: instant feedback, soft landing */
+  display: block;
+}
+
+.panel {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #eee;
+}
+.panel-title {
+  margin: 0 auto 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #201f1d;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 14px;
+  color: #127384;
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+.close-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f3f3;
+  color: #201f1d;
+  cursor: pointer;
+}
+
+.panel-body {
+  padding: 4px 20px 8px;
+}
+.group {
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.group:last-child {
+  border-bottom: 0;
+}
+.group-title {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #201f1d;
+}
+.field-label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #676767;
+}
+
+.search-field {
+  position: relative;
+}
+.search-field .form-control {
+  padding-right: 36px;
+}
+.search-field i {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #676767;
+  pointer-events: none;
+}
+
+.options {
+  display: grid;
+  gap: 2px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px; /* comfortable touch target */
+  padding: 0 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+  color: #676767;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.option input {
+  width: 18px;
+  height: 18px;
+  accent-color: #201f1d;
+  flex-shrink: 0;
+}
+.option:has(input:checked) {
+  color: #201f1d;
+  font-weight: 500;
+}
+@media (hover: hover) and (pointer: fine) {
+  .option:hover {
+    background: #f6f6f6;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.dash {
+  color: #676767;
+}
+
+.panel-foot {
+  display: none;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+button {
+  transition: transform 160ms ease-out;
+}
+
+.backdrop {
+  display: none;
+}
+
+/* ---------- Desktop: sticky card ---------- */
+@media (min-width: 992px) {
+  :host {
+    position: sticky;
+    top: 96px; /* below the fixed header */
+  }
+}
+
+/* ---------- Phone / tablet: off-canvas drawer ---------- */
+@media (max-width: 991.98px) {
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out; /* leaving: faster */
+  }
+
+  .panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1060;
+    width: min(360px, 88vw);
+    border-radius: 0 12px 12px 0;
+    box-shadow: none;
+    transform: translateX(-100%);
+    visibility: hidden; /* out of the tab order while closed */
+    transition:
+      transform 200ms var(--ease-drawer),
+      visibility 0s linear 200ms;
+  }
+
+  :host(.is-open) .backdrop {
+    opacity: 1;
+    pointer-events: auto;
+    transition-duration: 220ms;
+  }
+  :host(.is-open) .panel {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.18);
+    transition:
+      transform 280ms var(--ease-drawer),
+      /* arriving: a touch slower than leaving */ visibility 0s;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain; /* the page behind must not scroll */
+  }
+  .close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .panel-foot {
+    display: block;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid #eee;
+    background: #fff;
+  }
+}
+
+/* Keep the fade, drop the movement for people who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  :host(.is-open) .panel {
+    transition: visibility 0s;
+  }
+  button {
+    transition: none;
+  }
+  button:active {
+    transform: none;
+  }
+}

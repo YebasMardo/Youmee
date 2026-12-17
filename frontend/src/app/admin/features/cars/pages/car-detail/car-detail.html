@@ -1,0 +1,148 @@
+@if (car.value(); as c) {
+  <app-page-header
+    [title]="c.make + ' ' + c.model"
+    [crumbs]="[{ label: 'Voitures', link: '/admin/cars' }, { label: c.make + ' ' + c.model }]"
+  >
+    <a
+      *appCan="'cars:update'"
+      [routerLink]="['/admin/cars', c.id, 'edit']"
+      class="btn btn-primary d-flex align-items-center"
+    >
+      <i class="ti ti-edit me-2"></i>Éditer
+    </a>
+    <button
+      *appCan="'cars:delete'"
+      type="button"
+      class="btn btn-danger d-flex align-items-center"
+      (click)="remove(c)"
+    >
+      <i class="ti ti-trash me-2"></i>Supprimer
+    </button>
+  </app-page-header>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Informations du véhicule</h5></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Marque</label>
+              <p class="text-dark fw-semibold">{{ c.make }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Modèle</label>
+              <p class="text-dark fw-semibold">{{ c.model }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Catégorie</label>
+              <p>
+                <span class="badge bg-info">{{ c.category | label: categoryLabels }}</span>
+              </p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label text-muted">Statut</label>
+              <p>
+                @if (c.isActive) {
+                  <span class="badge badge-md bg-success-transparent">Actif</span>
+                } @else {
+                  <span class="badge badge-md bg-secondary-transparent">Inactif</span>
+                }
+              </p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label text-muted">Prix par jour</label>
+              <p class="text-dark fw-semibold">{{ c.pricePerDay | mad }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label text-muted">Prix par heure</label>
+              <p class="text-dark fw-semibold">{{ c.pricePerHour | mad }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label text-muted">Prix avec chauffeur (jour)</label>
+              <p class="text-dark fw-semibold">{{ c.pricePerDayWithDriver | mad }}</p>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label text-muted">Année</label>
+              <p class="text-dark fw-semibold">{{ c.year }}</p>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label text-muted">Transmission</label>
+              <p class="text-dark fw-semibold">{{ c.transmission }}</p>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label text-muted">Carburant</label>
+              <p class="text-dark fw-semibold">{{ c.fuelType }}</p>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label text-muted">Kilométrage</label>
+              <p class="text-dark fw-semibold">{{ c.mileage ?? '-' }}</p>
+            </div>
+          </div>
+          @if (c.description) {
+            <label class="form-label text-muted">Description</label>
+            <p class="text-dark">{{ c.description }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Images ({{ c.images.length }})</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            @for (image of c.images; track image.id) {
+              <div class="col-6 col-md-4">
+                <div class="position-relative">
+                  <img
+                    [src]="image.url | fileUrl"
+                    alt=""
+                    class="rounded img-fluid w-100"
+                    style="aspect-ratio: 4 / 3; object-fit: cover"
+                  />
+                  @if (image.isPrimary) {
+                    <span class="badge bg-success position-absolute top-0 start-0 m-2"
+                      >Principale</span
+                    >
+                  }
+                </div>
+              </div>
+            } @empty {
+              <p class="text-muted mb-0">Aucune image.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Informations</h5></div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label text-muted">ID</label>
+            <p class="text-dark fw-semibold">#{{ c.id }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted">Slug</label>
+            <p class="text-dark fw-semibold">{{ c.slug }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted">Créé le</label>
+            <p class="text-dark fw-semibold">{{ c.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted">Mis à jour le</label>
+            <p class="text-dark fw-semibold">{{ c.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <app-page-header title="Voiture" [crumbs]="[{ label: 'Voitures', link: '/admin/cars' }]" />
+  @if (car.isLoading()) {
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+  }
+}

@@ -1,0 +1,135 @@
+@if (reservation.value(); as r) {
+  @if (payment() === 'success') {
+    @if (r.status === 'CONFIRMED') {
+      <div class="alert alert-success">
+        Paiement reçu : votre réservation est confirmée. Un email de confirmation vous a été envoyé.
+      </div>
+    } @else if (r.status === 'PENDING') {
+      <div class="alert alert-info">Paiement en cours de validation, un instant…</div>
+    }
+  }
+  @if (awaitingPayment(r)) {
+    <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <span>
+        @if (payment() === 'cancelled') {
+          Le paiement n’a pas été terminé.
+        }
+        La voiture vous est gardée jusqu’à {{ r.holdExpiresAt | date: 'HH:mm' }}. Payez pour
+        confirmer la réservation.
+      </span>
+      <button type="button" class="btn btn-primary" [disabled]="paying()" (click)="pay(r)">
+        Payer {{ r.totalPrice | mad }}
+      </button>
+    </div>
+  } @else if (r.status === 'PENDING') {
+    <div class="alert alert-secondary">
+      Le délai de paiement est dépassé, cette réservation va être annulée. Refaites une réservation.
+    </div>
+  }
+  <div class="card mb-4">
+    <img
+      class="card-img-top"
+      style="height: 220px; object-fit: cover"
+      [src]="image(r)"
+      [alt]="r.car?.make + ' ' + r.car?.model"
+    />
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <h5 class="mb-0">Réservation #{{ r.id }}</h5>
+      <app-reservation-badge [status]="r.status" />
+    </div>
+    <div class="card-body">
+      <div class="row">
+        @if (r.car; as car) {
+          <div class="col-md-6 mb-3">
+            <div class="small">Voiture</div>
+            <a [routerLink]="['/cars', car.slug]" class="fw-semibold"
+              >{{ car.make }} {{ car.model }}</a
+            >
+          </div>
+        }
+        <div class="col-md-6 mb-3">
+          <div class="small">Formule</div>
+          <div class="fw-semibold">
+            {{ r.rateType | label: rateLabels }}
+            @if (r.withDriver) {
+              <span class="badge bg-info ms-1">Avec chauffeur</span>
+            }
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="small">Début</div>
+          <div class="fw-semibold">{{ r.startAt | date: 'dd/MM/yyyy HH:mm' }}</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="small">Fin</div>
+          <div class="fw-semibold">{{ r.endAt | date: 'dd/MM/yyyy HH:mm' }}</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="small">Prix unitaire</div>
+          <div class="fw-semibold">{{ r.unitPrice | mad }}</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="small">Total</div>
+          <div class="fw-bold fs-5">{{ r.totalPrice | mad }}</div>
+        </div>
+      </div>
+      <div class="small">Réservée le {{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}</div>
+    </div>
+  </div>
+
+  @if (isUpcoming(r)) {
+    <div class="card mb-4">
+      <div class="card-header"><h5 class="mb-0">Modifier la livraison</h5></div>
+      <div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="deliveryLocation">Lieu de livraison</label>
+            <input id="deliveryLocation" class="form-control" formControlName="deliveryLocation" />
+            <app-field-error [control]="form.controls.deliveryLocation" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="notes">Notes</label>
+            <textarea id="notes" class="form-control" rows="3" formControlName="notes"></textarea>
+            <app-field-error [control]="form.controls.notes" />
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Enregistrer</button>
+        </form>
+        <hr />
+        <p class="small mb-2">
+          Les dates et le prix ne se modifient pas : annulez cette réservation puis refaites-en une.
+        </p>
+        <button type="button" class="btn btn-outline-danger" (click)="cancel()">
+          Annuler la réservation
+        </button>
+      </div>
+    </div>
+  } @else if (r.notes || r.deliveryLocation) {
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="small">Lieu de livraison</div>
+        <p class="fw-semibold">{{ r.deliveryLocation }}</p>
+        @if (r.notes) {
+          <div class="small">Notes</div>
+          <p class="mb-0">{{ r.notes }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <a routerLink="/account/reservations" class="btn btn-light">
+    <i class="bx bx-arrow-back me-1"></i>Retour à mes réservations
+  </a>
+} @else {
+  <div class="card">
+    <div class="card-body text-center py-5">
+      @if (reservation.isLoading()) {
+        Chargement…
+      } @else {
+        Réservation introuvable.
+        <div class="mt-3">
+          <a routerLink="/account/reservations" class="btn btn-primary">Mes réservations</a>
+        </div>
+      }
+    </div>
+  </div>
+}

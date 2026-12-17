@@ -1,0 +1,101 @@
+@if (store.step() !== 'closed') {
+  <div class="bm" [class.is-leaving]="leaving()">
+    <div class="bm-backdrop" (click)="dismiss()"></div>
+
+    <div
+      class="bm-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bm-title"
+    >
+      @if (store.step() === 'recap') {
+        <!-- ============ 1. Récapitulatif ============ -->
+        @if (store.car(); as car) {
+          <div class="bm-hero">
+            <img [src]="store.carImage()" [alt]="car.make + ' ' + car.model" />
+            <div class="bm-hero-shade"></div>
+            <div class="bm-hero-chips">
+              <span class="bm-chip">{{ car.category | label: categoryLabels }}</span>
+              @if (store.draft()?.option === 'DRIVER') {
+                <span class="bm-chip bm-chip-accent">Avec chauffeur</span>
+              }
+            </div>
+            <h2 id="bm-title" class="bm-hero-title">{{ car.make }} {{ car.model }}</h2>
+          </div>
+
+          @if (store.quote.value(); as q) {
+            <div class="bm-body">
+              <p class="bm-eyebrow">Récapitulatif de votre réservation</p>
+
+              <dl class="bm-rows">
+                <div class="bm-line">
+                  <dt>Formule</dt>
+                  <dd>{{ optionLabels[store.draft()?.option ?? 'DAY'] }}</dd>
+                </div>
+                <div class="bm-line">
+                  <dt>Début</dt>
+                  <dd>{{ q.startAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                </div>
+                <div class="bm-line">
+                  <dt>Fin</dt>
+                  <dd>{{ q.endAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                </div>
+                <div class="bm-line">
+                  <dt>Durée</dt>
+                  <dd>
+                    {{ q.units }} {{ q.rateType === 'HOUR' ? 'heure(s)' : 'jour(s)' }} ×
+                    {{ q.unitPrice | mad }}
+                  </dd>
+                </div>
+                <div class="bm-line">
+                  <dt>Livraison</dt>
+                  <dd>{{ store.draft()?.deliveryLocation }}</dd>
+                </div>
+                @if (store.draft()?.notes?.trim()) {
+                  <div class="bm-line">
+                    <dt>Notes</dt>
+                    <dd>{{ store.draft()?.notes }}</dd>
+                  </div>
+                }
+              </dl>
+
+              <div class="bm-total">
+                <span>Total à payer</span>
+                <strong>{{ q.totalPrice | mad }}</strong>
+              </div>
+              <p class="bm-fine">
+                Vous serez redirigé vers le paiement sécurisé Stripe. La voiture est réservée dès que
+                le paiement est validé (elle vous est gardée 30 minutes). Vous pouvez annuler tant
+                que la location n’a pas commencé.
+              </p>
+            </div>
+
+            <div class="bm-foot">
+              <button
+                type="button"
+                class="bm-btn-ghost"
+                [disabled]="store.booking()"
+                (click)="dismiss()"
+              >
+                Modifier
+              </button>
+              <button
+                #primary
+                type="button"
+                class="bm-btn-main"
+                [disabled]="store.booking()"
+                (click)="store.confirm()"
+              >
+                @if (store.booking()) {
+                  <span class="bm-spinner" aria-hidden="true"></span>Redirection vers le paiement…
+                } @else {
+                  Payer et réserver
+                }
+              </button>
+            </div>
+          }
+        }
+      }
+    </div>
+  </div>
+}

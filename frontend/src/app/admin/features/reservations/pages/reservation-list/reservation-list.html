@@ -1,0 +1,151 @@
+<app-page-header title="Réservations" [crumbs]="[{ label: 'Réservations' }]" />
+
+<div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+  <select #status class="form-select w-auto" (change)="store.setStatus(status.value)">
+    <option value="">Tous les statuts</option>
+    @for (s of statuses; track s) {
+      <option [value]="s">{{ s | label: statusLabels }}</option>
+    }
+  </select>
+
+  <select #car class="form-select w-auto" (change)="store.setCar(car.value)">
+    <option value="">Toutes les voitures</option>
+    @for (c of store.cars.value()?.data ?? []; track c.id) {
+      <option [value]="c.id">{{ c.make }} {{ c.model }}</option>
+    }
+  </select>
+
+  <div class="d-flex align-items-center gap-2">
+    <label class="text-muted mb-0" for="from">Du</label>
+    <input
+      #from
+      id="from"
+      type="date"
+      class="form-control w-auto"
+      (change)="store.setFrom(from.value)"
+    />
+    <label class="text-muted mb-0" for="to">au</label>
+    <input #to id="to" type="date" class="form-control w-auto" (change)="store.setTo(to.value)" />
+  </div>
+</div>
+
+<div class="card">
+  <div class="custom-table table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Voiture</th>
+          <th>Client</th>
+          <th>Période</th>
+          <th>Tarif</th>
+          <th>Prix unitaire</th>
+          <th>Prix total</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of store.items(); track r.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/admin/reservations', r.id]" class="fs-12 fw-medium"
+                >#{{ r.id }}</a
+              >
+            </td>
+            <td>
+              @if (r.car; as car) {
+                <div class="d-flex align-items-center">
+                  <div class="avatar flex-shrink-0">
+                    @if (car.images | primaryImage; as url) {
+                      <img
+                        [src]="url | fileUrl"
+                        class="avatar-img rounded-circle"
+                        [alt]="car.make"
+                      />
+                    } @else {
+                      <img
+                        src="admin/assets/img/icons/car.svg"
+                        class="avatar-img rounded-circle"
+                        alt=""
+                      />
+                    }
+                  </div>
+                  <h6 class="fs-14 fw-semibold mb-0 ms-2">{{ car.make }} {{ car.model }}</h6>
+                </div>
+              }
+            </td>
+            <td>
+              @if (r.user; as user) {
+                <div class="fw-semibold">{{ user.firstName }} {{ user.lastName }}</div>
+                <small class="text-muted">{{ user.email }}</small>
+              }
+            </td>
+            <td class="fs-12">
+              {{ r.startAt | date: 'dd/MM/yyyy HH:mm' }}<br />→
+              {{ r.endAt | date: 'dd/MM/yyyy HH:mm' }}
+            </td>
+            <td class="fs-12">
+              {{ r.rateType | label: rateLabels }}
+              @if (r.withDriver) {
+                <span class="badge bg-info ms-1">Avec chauffeur</span>
+              }
+            </td>
+            <td>{{ r.unitPrice | mad }}</td>
+            <td>
+              <strong>{{ r.totalPrice | mad }}</strong>
+            </td>
+            <td><app-status-badge [status]="r.status" /></td>
+            <td>
+              <div class="d-flex gap-2">
+                <a
+                  [routerLink]="['/admin/reservations', r.id]"
+                  class="btn btn-icon btn-light btn-sm"
+                  title="Voir"
+                >
+                  <i class="ti ti-eye"></i>
+                </a>
+                <ng-container *appCan="'reservations:update'">
+                  @for (next of nextStatuses[r.status]; track next) {
+                    <button
+                      type="button"
+                      class="btn btn-icon btn-sm"
+                      [class]="actions[next].button"
+                      [title]="actions[next].label"
+                      (click)="store.changeStatus(r, next)"
+                    >
+                      <i class="ti" [class]="actions[next].icon"></i>
+                    </button>
+                  }
+                </ng-container>
+                <button
+                  *appCan="'reservations:delete'"
+                  type="button"
+                  class="btn btn-icon btn-light btn-sm"
+                  title="Supprimer"
+                  (click)="store.remove(r)"
+                >
+                  <i class="ti ti-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr
+            app-empty-row
+            [colspan]="9"
+            [loading]="store.loading()"
+            [failed]="store.failed()"
+            message="Aucune réservation disponible"
+          ></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="store.page()"
+    [total]="store.total()"
+    [limit]="store.limit"
+    (pageChange)="store.goTo($event)"
+  />
+</div>

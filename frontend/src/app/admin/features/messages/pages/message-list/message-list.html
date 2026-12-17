@@ -1,0 +1,104 @@
+<app-page-header title="Messages" [crumbs]="[{ label: 'Messages' }]" />
+
+<div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+  <select #read class="form-select w-auto" (change)="store.setReadFilter(read.value)">
+    <option value="">Tous les messages</option>
+    <option value="false">Non lus</option>
+    <option value="true">Lus</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>De</th>
+          <th>Message</th>
+          <th>Voiture</th>
+          <th>Reçu le</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of store.items(); track m.id) {
+          <tr [class.fw-semibold]="!m.isRead">
+            <td>
+              <div>
+                @if (!m.isRead) {
+                  <span class="badge badge-md bg-info-transparent me-1">Nouveau</span>
+                }
+                {{ m.name }}
+              </div>
+              <small class="text-muted">{{ m.email }}</small>
+              @if (m.phone) {
+                <div>
+                  <small class="text-muted">{{ m.phone }}</small>
+                </div>
+              }
+            </td>
+            <td style="max-width: 420px">
+              @if (openId() === m.id) {
+                <div style="white-space: pre-line">{{ m.message }}</div>
+              } @else {
+                <div class="text-truncate">{{ m.message }}</div>
+              }
+              <a href="javascript:void(0)" class="fs-12" (click)="toggleOpen(m.id)">
+                {{ openId() === m.id ? 'Réduire' : 'Lire' }}
+              </a>
+            </td>
+            <td>
+              @if (m.carSlug) {
+                <span class="badge bg-light text-dark">{{ m.carSlug }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>{{ m.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <div class="d-flex gap-2">
+                <a
+                  class="btn btn-icon btn-light btn-sm"
+                  title="Répondre par email"
+                  [href]="'mailto:' + m.email"
+                >
+                  <i class="ti ti-mail-forward"></i>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-icon btn-light btn-sm"
+                  [title]="m.isRead ? 'Marquer comme non lu' : 'Marquer comme lu'"
+                  (click)="store.toggleRead(m)"
+                >
+                  <i class="ti" [class.ti-mail-opened]="m.isRead" [class.ti-mail]="!m.isRead"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-icon btn-light btn-sm"
+                  title="Supprimer"
+                  (click)="store.remove(m)"
+                >
+                  <i class="ti ti-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr
+            app-empty-row
+            [colspan]="5"
+            [loading]="store.loading()"
+            [failed]="store.failed()"
+            message="Aucun message"
+          ></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="store.page()"
+    [total]="store.total()"
+    [limit]="store.limit"
+    (pageChange)="store.goTo($event)"
+  />
+</div>

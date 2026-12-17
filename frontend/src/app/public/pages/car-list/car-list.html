@@ -1,0 +1,110 @@
+<div class="main-wrapper listing-page">
+  <app-breadcrumb-bar
+    title="Voitures"
+    [crumbs]="[
+      { label: 'Voitures', link: '/cars' },
+      {
+        label: query().category
+          ? (query().category | label: categoryLabels)
+          : 'Toutes les voitures',
+      },
+    ]"
+  />
+
+  <section class="section car-listing">
+    <div class="container">
+      <div class="row gx-lg-4 gy-4">
+        <!-- Filtres : colonne fixe sur desktop, tiroir sur mobile / tablette -->
+        <div class="col-lg-3">
+          <app-catalog-filters
+            [query]="query()"
+            [open]="filtersOpen()"
+            [total]="cars.value()?.total"
+            [activeCount]="activeCount()"
+            (closed)="filtersOpen.set(false)"
+          />
+        </div>
+
+        <!-- Résultats -->
+        <div class="col-lg-9">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+            <p class="mb-0 fw-semibold" aria-live="polite">
+              @if (cars.isLoading()) {
+                Recherche en cours…
+              } @else if (cars.value(); as result) {
+                @if (result.total === 0) {
+                  Aucune voiture trouvée
+                } @else if (result.total === 1) {
+                  1 voiture trouvée
+                } @else {
+                  {{ result.total }} voitures trouvées
+                }
+              }
+            </p>
+
+            <div class="d-flex align-items-center gap-2 ms-auto">
+              <button
+                type="button"
+                class="btn btn-primary d-lg-none d-inline-flex align-items-center"
+                aria-haspopup="dialog"
+                (click)="filtersOpen.set(true)"
+              >
+                <i class="fas fa-sliders-h me-2"></i>Filtres
+                @if (activeCount() > 0) {
+                  <span class="badge bg-light text-dark ms-2">{{ activeCount() }}</span>
+                }
+              </button>
+
+              <label class="visually-hidden" for="sort">Trier par</label>
+              <select
+                #sortSelect
+                id="sort"
+                class="form-select w-auto"
+                (change)="
+                  nav.update({ sort: sortSelect.value === 'newest' ? '' : sortSelect.value })
+                "
+              >
+                <option value="newest" [selected]="query().sort === 'newest'">Plus récentes</option>
+                <option value="price_asc" [selected]="query().sort === 'price_asc'">
+                  Prix croissant
+                </option>
+                <option value="price_desc" [selected]="query().sort === 'price_desc'">
+                  Prix décroissant
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row gy-4">
+            @for (car of cars.value()?.data ?? []; track car.id) {
+              <div class="col-md-6">
+                <app-car-card [car]="car" />
+              </div>
+            } @empty {
+              @if (!cars.isLoading()) {
+                <div class="col-12 text-center py-5">
+                  <i class="bx bx-sad fs-1 d-block mb-2"></i>
+                  <p class="mb-3">Aucune voiture ne correspond à votre recherche.</p>
+                  @if (activeCount() > 0) {
+                    <button type="button" class="btn btn-primary" (click)="nav.open({})">
+                      Voir toutes les voitures
+                    </button>
+                  }
+                </div>
+              }
+            }
+          </div>
+
+          @if (cars.value(); as result) {
+            <app-site-pagination
+              [page]="query().page"
+              [total]="result.total"
+              [limit]="query().limit"
+              (pageChange)="nav.update({ page: $event })"
+            />
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

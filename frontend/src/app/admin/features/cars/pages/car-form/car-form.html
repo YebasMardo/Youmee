@@ -1,0 +1,183 @@
+<app-page-header
+  [title]="id() ? 'Modifier la voiture' : 'Nouvelle voiture'"
+  [crumbs]="[
+    { label: 'Voitures', link: '/admin/cars' },
+    { label: id() ? 'Modification' : 'Création' },
+  ]"
+/>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="make">Marque</label>
+              <input
+                id="make"
+                class="form-control"
+                formControlName="make"
+                placeholder="Toyota, BMW, Mercedes..."
+              />
+              <app-field-error [control]="form.controls.make" />
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="model">Modèle</label>
+              <input
+                id="model"
+                class="form-control"
+                formControlName="model"
+                placeholder="Corolla, Serie 3, Classe A..."
+              />
+              <app-field-error [control]="form.controls.model" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="category">Catégorie</label>
+            <select id="category" class="form-select" formControlName="category">
+              @for (c of categories; track c) {
+                <option [value]="c">{{ c | label: categoryLabels }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea
+              id="description"
+              class="form-control"
+              rows="5"
+              formControlName="description"
+              placeholder="Description détaillée de la voiture..."
+            ></textarea>
+            <app-field-error [control]="form.controls.description" />
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label" for="pricePerDay">Prix par jour (MAD)</label>
+              <input
+                id="pricePerDay"
+                type="number"
+                class="form-control"
+                formControlName="pricePerDay"
+                placeholder="500"
+              />
+              <app-field-error [control]="form.controls.pricePerDay" />
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label" for="pricePerHour">Prix par heure (MAD)</label>
+              <input
+                id="pricePerHour"
+                type="number"
+                class="form-control"
+                formControlName="pricePerHour"
+                placeholder="50"
+              />
+              <app-field-error [control]="form.controls.pricePerHour" />
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label" for="pricePerDayWithDriver"
+                >Prix avec chauffeur (MAD)</label
+              >
+              <input
+                id="pricePerDayWithDriver"
+                type="number"
+                class="form-control"
+                formControlName="pricePerDayWithDriver"
+                placeholder="650"
+              />
+              <small class="text-muted">Vide = pas de chauffeur proposé</small>
+              <app-field-error [control]="form.controls.pricePerDayWithDriver" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label class="form-label" for="year">Année</label>
+              <input
+                id="year"
+                type="number"
+                class="form-control"
+                formControlName="year"
+                placeholder="2024"
+              />
+              <app-field-error [control]="form.controls.year" />
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label" for="transmission">Transmission</label>
+              <input
+                id="transmission"
+                class="form-control"
+                formControlName="transmission"
+                placeholder="Automatique, Manuelle..."
+              />
+              <app-field-error [control]="form.controls.transmission" />
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label" for="fuelType">Carburant</label>
+              <input
+                id="fuelType"
+                class="form-control"
+                formControlName="fuelType"
+                placeholder="Essence, Diesel..."
+              />
+              <app-field-error [control]="form.controls.fuelType" />
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label" for="mileage">Kilométrage</label>
+              <input
+                id="mileage"
+                type="number"
+                class="form-control"
+                formControlName="mileage"
+                placeholder="50000"
+              />
+              <app-field-error [control]="form.controls.mileage" />
+            </div>
+          </div>
+
+          <div class="form-check form-switch mb-4">
+            <input
+              id="isActive"
+              class="form-check-input"
+              type="checkbox"
+              role="switch"
+              formControlName="isActive"
+            />
+            <label class="form-check-label" for="isActive">Visible dans le catalogue public</label>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" [disabled]="editor.saving()">
+              <i class="ti ti-check me-1"></i>Sauvegarder
+            </button>
+            <a routerLink="/admin/cars" class="btn btn-light"
+              ><i class="ti ti-x me-1"></i>Annuler</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    @if (car.value(); as c) {
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Images</h5></div>
+        <div class="card-body">
+          <app-car-image-manager [carId]="c.id" [images]="c.images" />
+        </div>
+      </div>
+    } @else if (!id()) {
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Images</h5></div>
+        <div class="card-body">
+          <app-staged-image-picker />
+        </div>
+      </div>
+    }
+  </div>
+</div>

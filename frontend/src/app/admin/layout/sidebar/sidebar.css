@@ -1,0 +1,21 @@
+/*
+ * Counter next to a menu entry: the website's orange, white digits, always a perfect circle.
+ * The admin theme restyles every <span> inside a sidebar link (colour, size, orange when
+ * the entry is active), hence the !important on the text properties.
+ */
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px; /* same as the width: never an oval, whatever the digits */
+  padding: 0;
+  border-radius: 50%;
+  background: #f5a207;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1;
+}

@@ -1,0 +1,41 @@
+<div class="banner-search">
+  <form [formGroup]="form" (ngSubmit)="search()" class="form-block d-flex align-items-center">
+    <div class="search-input">
+      <div class="input-block">
+        <label for="hero-q">Recherche</label>
+        <input
+          id="hero-q"
+          type="text"
+          class="form-control"
+          formControlName="q"
+          placeholder="Marque ou modèle (ex. Dacia)"
+        />
+      </div>
+    </div>
+    <div class="search-input">
+      <div class="input-block">
+        <label for="hero-category">Catégorie</label>
+        <select id="hero-category" class="form-select" formControlName="category">
+          <option value="">Toutes les catégories</option>
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c | label: categoryLabels }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="search-input input-end">
+      <div class="input-block">
+        <label for="hero-driver">Chauffeur</label>
+        <select id="hero-driver" class="form-select" formControlName="withDriver">
+          <option value="">Avec ou sans chauffeur</option>
+          <option value="true">Avec chauffeur uniquement</option>
+        </select>
+      </div>
+    </div>
+    <div class="search-btn">
+      <button class="btn btn-primary" type="submit" aria-label="Rechercher">
+        <i class="bx bx-search-alt"></i>
+      </button>
+    </div>
+  </form>
+</div>

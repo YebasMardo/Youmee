@@ -1,0 +1,22 @@
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+  <div class="my-auto mb-2">
+    <h4 class="mb-1">{{ title() }}</h4>
+    <nav>
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a routerLink="/admin">Dashboard</a></li>
+        @for (crumb of crumbs(); track crumb.label) {
+          @if (crumb.link) {
+            <li class="breadcrumb-item">
+              <a [routerLink]="crumb.link">{{ crumb.label }}</a>
+            </li>
+          } @else {
+            <li class="breadcrumb-item active" aria-current="page">{{ crumb.label }}</li>
+          }
+        }
+      </ol>
+    </nav>
+  </div>
+  <div class="d-flex my-xl-auto right-content align-items-center flex-wrap gap-2 mb-2">
+    <ng-content />
+  </div>
+</div>

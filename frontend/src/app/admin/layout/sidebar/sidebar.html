@@ -1,0 +1,40 @@
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <a routerLink="/admin" class="logo logo-normal">
+      <img src="img/logo-youmee.png" alt="Youmee" width="50" />
+    </a>
+    <a routerLink="/admin" class="logo-small">
+      <img src="admin/assets/img/logo-small.svg" alt="Youmee" />
+    </a>
+    <a routerLink="/admin" class="dark-logo">
+      <img src="img/logo-youmee_2.png" alt="Youmee" width="50" />
+    </a>
+  </div>
+
+  <div class="sidebar-inner">
+    <div id="sidebar-menu" class="sidebar-menu">
+      <ul>
+        @for (section of sections(); track section.title) {
+          <li class="menu-title">
+            <span>{{ section.title }}</span>
+          </li>
+          <li>
+            <ul>
+              @for (item of section.items; track item.route) {
+                <li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }">
+                  <a [routerLink]="item.route" (click)="layout.closeMobile()">
+                    <i class="ti {{ item.icon }}"></i>
+                    <span>{{ item.label }}</span>
+                    @if (item.badge && notifications.counts()[item.badge] > 0) {
+                      <span class="nav-badge ms-auto">{{ notifications.counts()[item.badge] }}</span>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</div>

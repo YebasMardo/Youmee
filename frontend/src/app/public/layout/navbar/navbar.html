@@ -1,0 +1,99 @@
+<header class="header header-four" [class.header-fixed]="scrolled()">
+  <div class="container">
+    <nav class="navbar navbar-expand-lg header-nav">
+      <div class="navbar-header">
+        <a id="mobile_btn" href="javascript:void(0);" (click)="menu.show()">
+          <span class="bar-icon"><span></span><span></span><span></span></span>
+        </a>
+        <a routerLink="/" class="navbar-brand logo">
+          <img src="site/img/logo-youmee_2.png" class="img-fluid navbar-logo" alt="Youmee" />
+        </a>
+        <a routerLink="/" class="navbar-brand logo-small">
+          <img src="site/img/logo-youmee.png" class="img-fluid" alt="Youmee" />
+        </a>
+      </div>
+
+      <div class="main-menu-wrapper">
+        <div class="menu-header">
+          <a routerLink="/" class="menu-logo" (click)="menu.close()">
+            <img src="site/img/logo-youmee.png" class="img-fluid" alt="Youmee" />
+          </a>
+          <a id="menu_close" class="menu-close" href="javascript:void(0);" (click)="menu.close()">
+            <i class="fas fa-times"></i>
+          </a>
+        </div>
+        <ul class="main-nav">
+          <li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            <a routerLink="/" (click)="menu.close()">Accueil</a>
+          </li>
+          <li routerLinkActive="active">
+            <a routerLink="/cars" (click)="menu.close()">Voitures</a>
+          </li>
+          <li routerLinkActive="active">
+            <a routerLink="/about" (click)="menu.close()">À propos</a>
+          </li>
+          <li routerLinkActive="active">
+            <a routerLink="/contact" (click)="menu.close()">Contact</a>
+          </li>
+          @if (auth.isLoggedIn()) {
+            <li class="mobile-auth d-lg-none">
+              <a routerLink="/account" (click)="menu.close()">Mon compte</a>
+            </li>
+          } @else {
+            <li class="mobile-auth d-lg-none">
+              <a routerLink="/login" (click)="menu.close()">Connexion</a>
+            </li>
+            <li class="mobile-auth d-lg-none">
+              <a routerLink="/register" (click)="menu.close()">Créer un compte</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <ul class="nav header-navbar-rht">
+        @if (auth.user(); as user) {
+          <li class="nav-item dropdown has-arrow logged-item">
+            <a href="javascript:void(0)" class="dropdown-toggle nav-link" data-bs-toggle="dropdown">
+              <span class="user-text" style="color: white"
+                >{{ user.firstName }} {{ user.lastName }}</span
+              >
+            </a>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" routerLink="/account/reservations">
+                <i class="bx bx-calendar-check me-2"></i>Mes réservations
+              </a>
+              <a class="dropdown-item" routerLink="/account/profile">
+                <i class="bx bx-user me-2"></i>Mon profil
+              </a>
+              <a class="dropdown-item" routerLink="/account/security">
+                <i class="bx bx-lock-alt me-2"></i>Sécurité
+              </a>
+              @if (auth.isAdmin()) {
+                <a class="dropdown-item" routerLink="/admin"
+                  ><i class="bx bx-cog me-2"></i>Back-office</a
+                >
+              }
+              <a class="dropdown-item" href="javascript:void(0)" (click)="auth.logout()">
+                <i class="bx bx-log-out me-2"></i>Déconnexion
+              </a>
+            </div>
+          </li>
+        } @else {
+          <li class="nav-item user-link">
+            <a
+              class="nav-link btn-secondary btn d-inline-flex align-items-center"
+              routerLink="/login"
+            >
+              <i class="bx bx-user me-1"></i>Connexion
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link header-reg d-inline-flex align-items-center" routerLink="/register">
+              <span><i class="bx bx-lock"></i></span>Créer un compte
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

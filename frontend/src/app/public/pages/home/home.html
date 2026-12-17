@@ -1,0 +1,232 @@
+<div class="main-wrapper home-three">
+  <!-- Banner -->
+  <section class="banner-section-four">
+    <div class="container">
+      <div class="home-banner">
+        <div class="row align-items-center">
+          <div class="col-lg-5">
+            <div class="banner-content">
+              <h1>
+                Louez la voiture qu’il vous faut,
+                <span>avec ou sans chauffeur,</span>
+                sans compromis.
+              </h1>
+              <p class="text-white">
+                Une flotte de véhicules à louer à la journée ou à l’heure. Filtrez par catégorie ou
+                par dates, découvrez le prix, puis envoyez votre demande de réservation.
+              </p>
+              <div class="customer-list">
+                <div class="view-all d-flex align-items-center gap-3">
+                  <a routerLink="/cars" class="btn btn-primary d-inline-flex align-items-center">
+                    Voir toutes les voitures<i class="bx bx-right-arrow-alt ms-1"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="banner-image">
+              <div class="banner-img">
+                @if (fromPrice(); as price) {
+                  <div class="amount-icon">
+                    <span class="day-amt">
+                      <p>à partir de</p>
+                      <h6>{{ price | mad }} <span>/J</span></h6>
+                    </span>
+                  </div>
+                }
+                <span class="rent-tag"><i class="bx bxs-circle"></i>Disponible à la location</span>
+                <img src="site/img/banner/banner.png" class="img-fluid" alt="Voiture à louer" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <app-hero-search />
+    </div>
+    <div class="banner-bgs">
+      <img src="site/img/bg/banner-bg-01.png" class="bg-01 img-fluid" alt="" />
+    </div>
+  </section>
+  <!-- /Banner -->
+
+  <!-- Pourquoi Youmee -->
+  <section class="feature-section pt-0 mt-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <div class="feature-img">
+            <div class="section-heading heading-four text-start">
+              <h2>Pourquoi choisir YOUMEE ?</h2>
+              <p>La location de voiture, simplement.</p>
+            </div>
+            <img src="site/img/cars/car.png" alt="Youmee" class="img-fluid" />
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="row row-gap-4">
+            <div class="col-md-6 d-flex">
+              <div class="feature-item flex-fill">
+                <span class="feature-icon"><i class="bx bx-car"></i></span>
+                <div>
+                  <h6 class="mb-1">Une flotte variée</h6>
+                  <p>Citadines, berlines, SUV, vans et minibus pour chaque besoin.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 d-flex">
+              <div class="feature-item flex-fill">
+                <span class="feature-icon"><i class="bx bx-user-check"></i></span>
+                <div>
+                  <h6 class="mb-1">Avec ou sans chauffeur</h6>
+                  <p>Conduisez vous-même ou laissez-vous conduire, selon les véhicules.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 d-flex">
+              <div class="feature-item flex-fill">
+                <span class="feature-icon"><i class="bx bx-time-five"></i></span>
+                <div>
+                  <h6 class="mb-1">Au jour ou à l’heure</h6>
+                  <p>Un tarif adapté à la durée réelle de votre location.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 d-flex">
+              <div class="feature-item flex-fill">
+                <span class="feature-icon"><i class="bx bx-calendar-check"></i></span>
+                <div>
+                  <h6 class="mb-1">Disponibilités claires</h6>
+                  <p>Indiquez vos dates : seules les voitures libres sont affichées.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- /Pourquoi Youmee -->
+
+  <!-- Catégories -->
+  <section class="section pt-0">
+    <div class="container">
+      <div class="section-heading heading-four">
+        <h2>Parcourir par catégorie</h2>
+        <p>Trouvez le véhicule adapté à votre trajet.</p>
+      </div>
+      <div class="row row-gap-4 justify-content-center">
+        @for (c of categories; track c) {
+          <div class="col-lg-2 col-md-4 col-6 d-flex">
+            <a
+              routerLink="/cars"
+              [queryParams]="{ category: c }"
+              class="feature-item flex-fill text-center d-block"
+            >
+              <span class="feature-icon mx-auto mb-2"><i class="bx bx-car"></i></span>
+              <h6 class="mb-0">{{ c | label: categoryLabels }}</h6>
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+  <!-- /Catégories -->
+
+  <!-- Voitures -->
+  <section class="car-section">
+    <div class="container">
+      <div class="section-heading heading-four">
+        <h2>Nos dernières voitures</h2>
+        <p>Découvrez les derniers véhicules ajoutés à la flotte.</p>
+      </div>
+
+      <div class="row gy-4">
+        @for (car of featured.value()?.data ?? []; track car.id) {
+          <div class="col-lg-4 col-md-6">
+            <app-car-card [car]="car" />
+          </div>
+        } @empty {
+          @if (featured.isLoading()) {
+            <p class="text-center">Chargement…</p>
+          } @else {
+            <p class="text-center">Aucune voiture disponible pour le moment.</p>
+          }
+        }
+      </div>
+
+      <div class="view-all text-center mt-4">
+        <a routerLink="/cars" class="btn btn-secondary d-inline-flex align-items-center">
+          Voir toutes les voitures<i class="bx bx-right-arrow-alt ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+  <!-- /Voitures -->
+
+  <!-- Étapes -->
+  <section class="rental-section-four">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <div class="rental-img">
+            <img src="site/img/about/rent-car.png" alt="" class="img-fluid" />
+            <div class="grid-img">
+              <img src="site/img/about/car-grid.png" alt="" class="img-fluid" />
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="rental-content">
+            <div class="section-heading heading-four text-start">
+              <h2>Louer en 3 étapes simples</h2>
+              <p>Un parcours clair, du choix à la remise des clés.</p>
+            </div>
+            <div class="step-item d-flex align-items-center">
+              <span class="step-icon bg-primary me-3"><i class="bx bx-search-alt"></i></span>
+              <div>
+                <h5>1. Choisissez votre voiture</h5>
+                <p>Filtrez par catégorie, par dates ou selon que vous voulez un chauffeur.</p>
+              </div>
+            </div>
+            <div class="step-item d-flex align-items-center">
+              <span class="step-icon bg-secondary-100 me-3"><i class="bx bx-calculator"></i></span>
+              <div>
+                <h5>2. Découvrez le prix</h5>
+                <p>Choisissez jour, heure ou chauffeur : le total est calculé pour vos dates.</p>
+              </div>
+            </div>
+            <div class="step-item d-flex align-items-center">
+              <span class="step-icon bg-dark me-3"><i class="bx bx-happy-beaming"></i></span>
+              <div>
+                <h5>3. Envoyez votre demande</h5>
+                <p>Nous revenons vers vous pour confirmer votre réservation.</p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <a routerLink="/cars" class="btn btn-secondary w-100">
+                Choisir une voiture<i class="bx bx-right-arrow-alt ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- /Étapes -->
+
+  <!-- Contact -->
+  <section class="section">
+    <div class="container text-center">
+      <div class="section-heading heading-four">
+        <h2>Une question ? Un besoin particulier ?</h2>
+        <p>Écrivez-nous, nous vous répondons rapidement.</p>
+      </div>
+      <a routerLink="/contact" class="btn btn-primary d-inline-flex align-items-center">
+        <i class="bx bx-envelope me-2"></i>Nous contacter
+      </a>
+    </div>
+  </section>
+  <!-- /Contact -->
+</div>

@@ -1,0 +1,6 @@
+{{> header}}
+<h2 style="margin:0 0 12px;font-size:20px;">Nouveau message du formulaire de contact</h2>
+<p><strong>{{name}}</strong><br>Email : {{email}} &middot; Téléphone : {{phone}}{{#if car}}<br>Voiture concernée : {{car}}{{/if}}</p>
+<p style="white-space:pre-wrap;background:#f3f4f6;padding:14px 16px;border-radius:8px;">{{message}}</p>
+<p style="margin:24px 0;"><a href="{{appUrl}}/admin/messages" style="background:#4361ee;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block;">Ouvrir la messagerie</a></p>
+{{> footer}}

@@ -1,0 +1,15 @@
+{
+  "name": "youmee",
+  "private": true,
+  "description": "Youmee : plateforme de location de voitures (Angular + NestJS)",
+  "scripts": {
+    "install:all": "pnpm --dir api install && pnpm --dir frontend install",
+    "db:up": "docker compose up -d postgres redis",
+    "db:down": "docker compose down",
+    "dev:api": "pnpm --dir api start:dev",
+    "dev:front": "pnpm --dir frontend start",
+    "build:api": "pnpm --dir api build",
+    "build:front": "pnpm --dir frontend build",
+    "migrate": "pnpm --dir api migration:run"
+  }
+}

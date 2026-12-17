@@ -1,0 +1,405 @@
+<app-page-header title="Dashboard" [crumbs]="[{ label: 'Admin Dashboard' }]" />
+
+@if (store.stats.value(); as s) {
+<div class="row">
+  <div class="col-xl-8 d-flex flex-column">
+    <!-- Welcome -->
+    <div class="card flex-fill">
+      <div class="card-body">
+        <div class="row align-items-center row-gap-3">
+          <div class="col-sm-7">
+            <h4 class="mb-1">Bienvenue, {{ user()?.firstName }}</h4>
+            @if (s.cars !== null) {
+            <p>{{ s.cars }}+ Voitures économiques disponibles à la location</p>
+            <div class="d-flex align-items-center flex-wrap gap-4 mb-3">
+              <div>
+                <p class="mb-1">Nombre total de voitures</p>
+                <h3>{{ s.cars }}</h3>
+              </div>
+              @if (s.pending !== null) {
+              <div>
+                <p class="d-flex align-items-center mb-2">
+                  <span class="line-icon bg-violet me-2"></span>
+                  <span class="fw-semibold text-gray-9 me-1">{{ s.confirmed }}</span>Confirmé
+                </p>
+                <p class="d-flex align-items-center">
+                  <span class="line-icon bg-orange me-2"></span>
+                  <span class="fw-semibold text-gray-9 me-1">{{ s.pending }}</span>À venir
+                </p>
+              </div>
+              }
+            </div>
+            } @else {
+            <p class="mb-3">Gérez votre flotte, vos réservations et vos utilisateurs.</p>
+            }
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <a *appCan="'reservations:read-all'" routerLink="/admin/reservations"
+                class="btn btn-primary d-flex align-items-center">
+                <i class="ti ti-eye me-1"></i>Réservations
+              </a>
+              <a *appCan="'cars:create'" routerLink="/admin/cars/new" class="btn btn-dark d-flex align-items-center">
+                <i class="ti ti-plus me-1"></i>Ajouter une nouvelle voiture
+              </a>
+            </div>
+          </div>
+          <div class="col-sm-5 text-center">
+            <img src="admin/assets/img/icons/car.svg" alt="" class="img-fluid" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row">
+      @if (s.totalReservations !== null) {
+      <div class="col-md-4 d-flex">
+        <div class="card flex-fill">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <span class="avatar avatar-md bg-secondary-100 text-secondary me-2"><i
+                  class="ti ti-calendar-time fs-16"></i></span>
+              <p class="fw-medium text-gray-9 mb-0">Réservations</p>
+            </div>
+            <div class="d-flex align-items-baseline flex-wrap gap-2">
+              <h3 class="mb-0">{{ s.totalReservations }}</h3>
+              @if (store.reservationsTrend(); as trend) {
+              <span class="badge badge-sm" [class.bg-success-transparent]="trend > 0"
+                [class.bg-danger-transparent]="trend < 0" [class.bg-secondary-transparent]="trend === 0"
+                title="Par rapport au mois dernier">
+                <i class="ti" [class.ti-trending-up]="trend >= 0" [class.ti-trending-down]="trend < 0"></i>
+                {{ trend > 0 ? '+' : '' }}{{ trend }}%
+              </span>
+              }
+            </div>
+            <p class="fs-13 text-muted mb-0">au total, depuis le début</p>
+            @if (s.pending !== null) {
+            <p class="fs-13 mb-0 mt-2">
+              <span class="fw-semibold text-gray-9">{{ s.pending }}</span> à venir ·
+              <span class="fw-semibold text-gray-9">{{ s.confirmed }}</span> confirmées
+            </p>
+            }
+            <app-apex-chart [options]="reservationsChart()" />
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 d-flex">
+        <div class="card flex-fill">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <span class="avatar avatar-md bg-orange-100 text-orange me-2"><i
+                  class="ti ti-moneybag fs-16"></i></span>
+              <p class="fw-medium text-gray-9 mb-0">Gains totaux</p>
+            </div>
+            <div class="d-flex align-items-baseline flex-wrap gap-2">
+              <h3 class="mb-0">{{ store.totalEarnings() | mad }}</h3>
+              @if (store.earningsTrend(); as trend) {
+              <span class="badge badge-sm" [class.bg-success-transparent]="trend > 0"
+                [class.bg-danger-transparent]="trend < 0" [class.bg-secondary-transparent]="trend === 0"
+                title="Par rapport au mois dernier">
+                <i class="ti" [class.ti-trending-up]="trend >= 0" [class.ti-trending-down]="trend < 0"></i>
+                {{ trend > 0 ? '+' : '' }}{{ trend }}%
+              </span>
+              }
+            </div>
+            <p class="fs-13 text-muted mb-0">réservations confirmées et terminées</p>
+            <app-apex-chart [options]="earningsChart()" />
+          </div>
+        </div>
+      </div>
+      }
+      @if (s.cars !== null) {
+      <div class="col-md-4 d-flex">
+        <div class="card flex-fill">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <span class="avatar avatar-md bg-violet-100 text-violet me-2"><i class="ti ti-car fs-16"></i></span>
+              <p class="fw-medium text-gray-9 mb-0">Voitures</p>
+            </div>
+            <h3 class="mb-0">{{ s.cars }}</h3>
+            <p class="fs-13 text-muted mb-0">dans la flotte</p>
+            @if (s.users !== null) {
+            <div class="d-flex align-items-center border-top mt-3 pt-3">
+              <span class="avatar avatar-sm bg-light text-default me-2"><i class="ti ti-users fs-14"></i></span>
+              <p class="fs-13 mb-0">
+                <span class="fw-semibold text-gray-9">{{ s.users }}</span> utilisateurs inscrits
+              </p>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Newly added car -->
+  @if (s.cars !== null) {
+  <div class="col-xl-4 d-flex">
+    <div class="card flex-fill">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <h5>Voitures récemment ajoutées</h5>
+          <a routerLink="/admin/cars" class="text-decoration-underline fw-medium">Voir tout</a>
+        </div>
+        @if (s.latestCar; as car) {
+        <div class="mb-2">
+          @if (car.images | primaryImage; as image) {
+          <img [src]="image | fileUrl" [alt]="car.make + ' ' + car.model" class="rounded w-100" />
+          } @else {
+          <img src="admin/assets/img/icons/car.svg" alt="" class="rounded w-100" />
+          }
+        </div>
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div>
+            <p class="fs-13 mb-1">{{ car.category | label: categoryLabels }}</p>
+            <h6 class="fs-14 fw-semibold">{{ car.make }} {{ car.model }}</h6>
+          </div>
+          <h6 class="fs-14 fw-semibold">
+            {{ car.pricePerDay }} <span class="fw-normal text-gray-5">/jour</span>
+          </h6>
+        </div>
+        <div class="row g-2 justify-content-center mb-3">
+          <div class="col-sm-4 col-6 d-flex">
+            <div class="bg-light border p-2 br-5 flex-fill text-center">
+              <h6 class="fs-14 fw-semibold">Type de carburant</h6>
+              <span class="fs-13">{{ car.fuelType }}</span>
+            </div>
+          </div>
+          <div class="col-sm-4 col-6 d-flex">
+            <div class="bg-light border p-2 br-5 flex-fill text-center">
+              <h6 class="fs-14 fw-semibold">Année</h6>
+              <span class="fs-13">{{ car.year }}</span>
+            </div>
+          </div>
+          <div class="col-sm-4 col-6 d-flex">
+            <div class="bg-light border p-2 br-5 flex-fill text-center">
+              <h6 class="fs-14 fw-semibold">Transmission</h6>
+              <span class="fs-13">{{ car.transmission }}</span>
+            </div>
+          </div>
+        </div>
+        <a [routerLink]="['/admin/cars', car.id]"
+          class="btn btn-white d-flex align-items-center justify-content-center">
+          Voir les détails<i class="ti ti-chevron-right ms-1"></i>
+        </a>
+        } @else {
+        <div class="alert alert-info">Aucune voiture ajoutée pour le moment.</div>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</div>
+
+<div class="row">
+  <!-- Customers -->
+  @if (s.customers; as customers) {
+  <div class="col-xl-4 d-flex">
+    <div class="card flex-fill">
+      <div class="card-body pb-1">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+          <h5>Clients</h5>
+          <a routerLink="/admin/users" class="text-decoration-underline fw-medium">Voir tout</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table custom-table1">
+            <tbody>
+              @for (c of customers; track c.user.id) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <span class="avatar flex-shrink-0 rounded-circle bg-secondary-100 text-secondary fw-semibold">{{
+                      initials(c.user.firstName, c.user.lastName) }}</span>
+                    <div class="flex-grow-1 ms-2">
+                      <h6 class="fs-14 fw-semibold mb-1">
+                        {{ c.user.firstName }} {{ c.user.lastName }}
+                      </h6>
+                      <span class="badge badge-sm bg-secondary-transparent rounded-pill">Client</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end">
+                  <p class="fs-13 mb-1 text-default">Réservations</p>
+                  <h6 class="fs-14 fw-semibold">{{ c.bookings }}</h6>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="2" class="text-center text-muted py-4">Aucun client.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Latest reservations -->
+  @if (s.recent; as recent) {
+  <div class="d-flex" [class]="s.customers ? 'col-xl-8' : 'col-xl-12'">
+    <div class="card flex-fill">
+      <div class="card-body pb-1">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+          <h5>Dernières réservations ({{ s.totalReservations }})</h5>
+          <a routerLink="/admin/reservations" class="text-decoration-underline fw-medium">Voir tout</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table custom-table1">
+            <tbody>
+              @for (r of recent; track r.id) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <a [routerLink]="['/admin/reservations', r.id]" class="avatar flex-shrink-0">
+                      @if (r.car?.images | primaryImage; as image) {
+                      <img [src]="image | fileUrl" alt="" />
+                      } @else {
+                      <img src="admin/assets/img/icons/car.svg" alt="" />
+                      }
+                    </a>
+                    <div class="flex-grow-1 ms-2">
+                      @if (r.car?.category; as category) {
+                      <p class="d-flex align-items-center fs-13 text-default mb-1">
+                        <span class="badge badge-sm bg-info-transparent me-2">{{
+                          category | label: categoryLabels
+                          }}</span>
+                      </p>
+                      }
+                      <h6 class="fs-14 fw-semibold mb-1">{{ r.car?.make }} {{ r.car?.model }}</h6>
+                      <span class="fs-12 text-muted">#{{ r.id }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <h6 class="fs-14 fw-semibold mb-1">
+                    {{ r.user?.firstName }} {{ r.user?.lastName }}
+                  </h6>
+                  <p class="fs-12 text-default">{{ r.user?.email }}</p>
+                </td>
+                <td><app-status-badge [status]="r.status" /></td>
+                <td>
+                  <p class="fs-12 text-default">{{ r.createdAt | date: 'dd MMM yyyy' }}</p>
+                  <p class="fs-12 text-default text-muted">{{ r.createdAt | date: 'HH:mm' }}</p>
+                </td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">Aucune réservation.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>
+
+<!-- Revenue -->
+@if (s.history) {
+<div class="row">
+  <div class="col-xl-12 d-flex">
+    <div class="card flex-fill">
+      <div class="card-body pb-0">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-1 mb-3">
+          <h5 class="mb-1">Revenus</h5>
+          <div class="chart-icon d-flex align-items-center gap-4 mb-1">
+            <p class="mb-0 d-flex align-items-center">
+              <span class="chart-color bg-primary me-1"></span>Revenus (7 derniers jours)
+            </p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-4">
+          <div class="border br-5 p-2">
+            <p class="mb-1">Revenus Cette Semaine</p>
+            <h5>
+              {{ store.weekRevenue().total | mad }}
+              @if (store.weekRevenue().change !== null) {
+              <span class="fs-13 fw-semibold ms-2" [class.text-success]="store.weekRevenue().change! >= 0"
+                [class.text-danger]="store.weekRevenue().change! < 0">{{ store.weekRevenue().change! >= 0 ? '+' : ''
+                }}{{ store.weekRevenue().change }}%</span>
+              }
+            </h5>
+          </div>
+        </div>
+        <app-apex-chart [options]="revenueChart()" />
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Active cars -->
+@if (s.activeCars; as activeCars) {
+<div class="row">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-1 mb-3">
+          <h5 class="mb-1">Voitures actives</h5>
+          <a routerLink="/admin/cars" class="text-decoration-underline fw-medium mb-1">Voir tout</a>
+        </div>
+        <div class="custom-table table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Voiture</th>
+                <th>Catégorie</th>
+                <th>Année</th>
+                <th>Carburant</th>
+                <th>Transmission</th>
+                <th>Prix / jour</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (car of activeCars; track car.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/admin/cars', car.id]" class="fs-12 fw-medium">#{{ car.id }}</a>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="avatar flex-shrink-0">
+                      @if (car.images | primaryImage; as image) {
+                      <img [src]="image | fileUrl" class="avatar-img rounded-circle" alt="" />
+                      } @else {
+                      <img src="admin/assets/img/icons/car.svg" class="avatar-img rounded-circle" alt="" />
+                      }
+                    </div>
+                    <div class="flex-grow-1 ms-2">
+                      <h6 class="fs-14 fw-semibold mb-1">{{ car.make }} {{ car.model }}</h6>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge badge-sm bg-info-transparent">{{ car.category | label: categoryLabels }}</span>
+                </td>
+                <td>{{ car.year }}</td>
+                <td>{{ car.fuelType }}</td>
+                <td>{{ car.transmission }}</td>
+                <td>{{ car.pricePerDay | mad }}</td>
+                <td><span class="badge badge-md bg-success-transparent">Actif</span></td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="8" class="text-center text-muted py-4">Aucune voiture active.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+}
+} @else if (store.stats.isLoading()) {
+<div class="text-center py-5">
+  <div class="spinner-border text-primary"></div>
+</div>
+}

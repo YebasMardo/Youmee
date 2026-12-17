@@ -1,0 +1,41 @@
+<app-page-header
+  [title]="'Modifier la réservation #' + id()"
+  [crumbs]="[
+    { label: 'Réservations', link: '/admin/reservations' },
+    { label: '#' + id(), link: ['/admin/reservations', id()] },
+    { label: 'Modification' },
+  ]"
+/>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="deliveryLocation">Lieu de livraison</label>
+            <input id="deliveryLocation" class="form-control" formControlName="deliveryLocation" />
+            <app-field-error [control]="form.controls.deliveryLocation" />
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="notes">Notes</label>
+            <textarea id="notes" class="form-control" rows="4" formControlName="notes"></textarea>
+            <app-field-error [control]="form.controls.notes" />
+          </div>
+          <div class="d-flex gap-2">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="saving() || reservation.isLoading()"
+            >
+              <i class="ti ti-check me-1"></i>Sauvegarder
+            </button>
+            <a [routerLink]="['/admin/reservations', id()]" class="btn btn-light"
+              ><i class="ti ti-x me-1"></i>Annuler</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

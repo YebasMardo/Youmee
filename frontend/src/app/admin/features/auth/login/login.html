@@ -1,0 +1,46 @@
+<div class="d-flex align-items-center justify-content-center min-vh-100 bg-light p-3">
+  <div class="card shadow-sm w-100" style="max-width: 420px">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <img src="img/logo-youmee.png" alt="Youmee" width="80" class="mb-3" />
+        <h4 class="mb-1">Administration</h4>
+        <p class="text-muted mb-0">Connectez-vous pour accéder au back-office.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            autocomplete="email"
+          />
+          <app-field-error [control]="form.controls.email" />
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="password"
+            >Mot de passe <span class="text-danger">*</span></label
+          >
+          <input
+            id="password"
+            type="password"
+            class="form-control"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <app-field-error [control]="form.controls.password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          Se connecter
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,187 @@
+<div class="main-wrapper">
+  @if (car.value(); as c) {
+    <app-breadcrumb-bar
+      [title]="c.make + ' ' + c.model"
+      [crumbs]="[{ label: 'Voitures', link: '/cars' }, { label: c.make + ' ' + c.model }]"
+    />
+
+    <!-- En-tête -->
+    <section class="product-detail-head mt-5">
+      <div class="container">
+        <div class="detail-page-head">
+          <div class="detail-headings mt-3">
+            <div class="star-rated">
+              <ul class="list-rating">
+                <li>
+                  <div class="car-brand">
+                    <span><img src="site/img/icons/car-icon.svg" alt="" /></span>
+                    {{ c.category | label: categoryLabels }}
+                  </div>
+                </li>
+                <li>
+                  <span class="year">{{ c.year }}</span>
+                </li>
+              </ul>
+              <div class="camaro-info">
+                <h3>{{ c.make }} {{ c.model }}</h3>
+                <div class="camaro-location">
+                  <div class="camaro-location-inner">
+                    <i class="bx bx-car"></i>
+                    <span>Ajoutée le {{ c.createdAt | date: 'dd/MM/yyyy' }}</span>
+                  </div>
+                  @if (c.pricePerDayWithDriver !== null) {
+                    <div class="camaro-location-inner">
+                      <i class="bx bx-user-check"></i>
+                      <span>Chauffeur disponible</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section product-details">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-8">
+            <!-- Galerie -->
+            <div class="detail-product">
+              <div class="product-full-img">
+                <img
+                  [src]="images()[selected()]"
+                  [alt]="c.make + ' ' + c.model"
+                  class="img-fluid w-100"
+                  style="max-height: 480px; object-fit: cover"
+                />
+              </div>
+              @if (images().length > 1) {
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                  @for (src of images(); track src; let i = $index) {
+                    <img
+                      [src]="src"
+                      alt=""
+                      class="rounded"
+                      style="width: 96px; height: 72px; object-fit: cover; cursor: pointer"
+                      [class.border]="i === selected()"
+                      [class.border-2]="i === selected()"
+                      [class.border-primary]="i === selected()"
+                      [style.opacity]="i === selected() ? 1 : 0.7"
+                      (click)="selected.set(i)"
+                    />
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Caractéristiques -->
+            <div class="review-sec specification-card mt-4">
+              <div class="review-header"><h4>Caractéristiques</h4></div>
+              <div class="card-body">
+                <div class="lisiting-featues">
+                  <div class="row">
+                    <div class="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
+                      <div class="feature-img">
+                        <img src="site/img/specification/specification-icon-1.svg" alt="" />
+                      </div>
+                      <div class="featues-info">
+                        <span>Catégorie</span>
+                        <h6>{{ c.category | label: categoryLabels }}</h6>
+                      </div>
+                    </div>
+                    <div class="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
+                      <div class="feature-img">
+                        <img src="site/img/specification/specification-icon-2.svg" alt="" />
+                      </div>
+                      <div class="featues-info">
+                        <span>Marque</span>
+                        <h6>{{ c.make }}</h6>
+                      </div>
+                    </div>
+                    <div class="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
+                      <div class="feature-img">
+                        <img src="site/img/specification/specification-icon-6.svg" alt="" />
+                      </div>
+                      <div class="featues-info">
+                        <span>Modèle</span>
+                        <h6>{{ c.model }}</h6>
+                      </div>
+                    </div>
+                    <div class="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
+                      <div class="feature-img">
+                        <img src="site/img/specification/specification-icon-3.svg" alt="" />
+                      </div>
+                      <div class="featues-info">
+                        <span>Transmission</span>
+                        <h6>{{ c.transmission }}</h6>
+                      </div>
+                    </div>
+                    <div class="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
+                      <div class="feature-img">
+                        <img src="site/img/specification/specification-icon-4.svg" alt="" />
+                      </div>
+                      <div class="featues-info">
+                        <span>Carburant</span>
+                        <h6>{{ c.fuelType }}</h6>
+                      </div>
+                    </div>
+                    <div class="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
+                      <div class="feature-img">
+                        <img src="site/img/specification/specification-icon-5.svg" alt="" />
+                      </div>
+                      <div class="featues-info">
+                        <span>Kilométrage</span>
+                        <h6>{{ c.mileage ?? 'N/A' }} km</h6>
+                      </div>
+                    </div>
+                    <div class="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
+                      <div class="feature-img">
+                        <img src="site/img/specification/specification-icon-1.svg" alt="" />
+                      </div>
+                      <div class="featues-info">
+                        <span>Année</span>
+                        <h6>{{ c.year }}</h6>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="review-sec mb-0">
+              <div class="review-header"><h4>Description</h4></div>
+              <div class="description-list">
+                <p>{{ c.description ?? 'Aucune description disponible pour ce véhicule.' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <app-booking-box [car]="c" />
+            <div class="text-center mt-3">
+              <a routerLink="/contact" [queryParams]="{ car: c.slug }" class="btn btn-theme w-100">
+                Une question sur ce véhicule ?
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <app-breadcrumb-bar title="Voiture" [crumbs]="[{ label: 'Voitures', link: '/cars' }]" />
+    <section class="section">
+      <div class="container text-center py-5">
+        @if (car.isLoading()) {
+          <p>Chargement…</p>
+        } @else {
+          <i class="bx bx-sad fs-1 d-block mb-2"></i>
+          <p class="mb-3">Cette voiture n’existe pas ou n’est plus disponible.</p>
+          <a routerLink="/cars" class="btn btn-primary">Voir toutes les voitures</a>
+        }
+      </div>
+    </section>
+  }
+</div>

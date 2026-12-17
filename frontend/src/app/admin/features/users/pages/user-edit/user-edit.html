@@ -1,0 +1,58 @@
+<app-page-header
+  title="Modifier l’utilisateur"
+  [crumbs]="[{ label: 'Utilisateurs', link: '/admin/users' }, { label: 'Modification' }]"
+/>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      @if (user.value(); as u) {
+        <div class="card-body">
+          <div class="mb-4">
+            <h5 class="mb-1">{{ u.firstName }} {{ u.lastName }}</h5>
+            <p class="text-muted mb-0">{{ u.email }}</p>
+          </div>
+
+          <form [formGroup]="form" (ngSubmit)="submit()">
+            <div class="mb-3">
+              <label class="form-label" for="role">Rôle</label>
+              <select id="role" class="form-select" formControlName="role">
+                @for (r of roles; track r) {
+                  <option [value]="r">{{ r | label: roleLabels }}</option>
+                }
+              </select>
+              <small class="text-muted">Un administrateur accède au back-office.</small>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+              <input
+                id="isActive"
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                formControlName="isActive"
+              />
+              <label class="form-check-label" for="isActive">Compte actif (décocher pour bannir)</label>
+              <div>
+                <small class="text-muted">Bannir un compte ferme toutes ses sessions.</small>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                <i class="ti ti-check me-1"></i>Sauvegarder
+              </button>
+              <a routerLink="/admin/users" class="btn btn-light"
+                ><i class="ti ti-x me-1"></i>Annuler</a
+              >
+            </div>
+          </form>
+        </div>
+      } @else if (user.isLoading()) {
+        <div class="card-body text-center py-5">
+          <div class="spinner-border text-primary"></div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

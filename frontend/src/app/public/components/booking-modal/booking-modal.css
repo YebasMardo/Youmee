@@ -1,0 +1,443 @@
+/*
+ * Booking modals. Modals stay centred (no anchor), arrive with a short ease-out and leave
+ * faster than they came. Only transform / opacity animate. Palette: site orange + ink.
+ */
+:host {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ink: #201f1d;
+  --muted: #5f6368;
+  --accent: #f5a207;
+  --ok: #1fa463;
+}
+
+.bm {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.bm-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 19, 17, 0.6);
+  animation: fade-in 180ms ease-out both;
+}
+.bm-dialog {
+  position: relative;
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.38);
+  animation: dialog-in 260ms var(--ease-out) both;
+}
+.is-leaving .bm-backdrop {
+  animation: fade-out 140ms ease-out both;
+}
+.is-leaving .bm-dialog {
+  animation: dialog-out 140ms ease-out both;
+}
+
+/* ---------- Récapitulatif ---------- */
+.bm-hero {
+  position: relative;
+  height: clamp(120px, 28dvh, 210px); /* shrinks on short screens so the form stays visible */
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+  background: #2a2926;
+}
+.bm-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bm-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(32, 31, 29, 0.05) 30%, rgba(32, 31, 29, 0.82) 100%);
+}
+.bm-hero-chips {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  gap: 8px;
+}
+.bm-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bm-chip-accent {
+  background: var(--accent);
+}
+.bm-hero-title {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  margin: 0;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 600;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.bm-body {
+  padding: 20px 24px 8px;
+}
+.bm-eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bm-rows {
+  margin: 0;
+}
+.bm-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f0eee8;
+  font-size: 14.5px;
+}
+.bm-line dt {
+  color: var(--muted);
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.bm-line dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.bm-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff4de;
+}
+.bm-total span {
+  font-weight: 600;
+  color: var(--ink);
+}
+.bm-total strong {
+  font-size: 26px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bm-fine {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.bm-foot,
+.bm-done-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+  padding: 16px 24px 22px;
+}
+/* the actions stay visible even when the dialog scrolls on a short screen */
+.bm-foot {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  border-top: 1px solid #f0eee8;
+  border-radius: 0 0 18px 18px;
+}
+
+/* ---------- Boutons (mêmes couleurs que le site) ---------- */
+.bm-btn-main,
+.bm-btn-ghost {
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 160ms ease-out,
+    filter 150ms ease,
+    opacity 150ms ease;
+}
+.bm-btn-main {
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.bm-btn-ghost {
+  background: #f3f1ec;
+  color: var(--ink);
+}
+.bm-btn-main:active:not(:disabled),
+.bm-btn-ghost:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.bm-btn-main:disabled,
+.bm-btn-ghost:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.bm-btn-main:focus-visible,
+.bm-btn-ghost:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bm-btn-main:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .bm-btn-ghost:hover:not(:disabled) {
+    background: #e9e6de;
+  }
+}
+.bm-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+/* ---------- Confirmation ---------- */
+.bm-done {
+  padding: 36px 24px 6px;
+  text-align: center;
+  animation: content-in 260ms var(--ease-out) both;
+}
+.bm-mark {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+}
+.bm-check {
+  width: 96px;
+  height: 96px;
+  animation: pop 420ms var(--ease-out) both;
+}
+.bm-check-ring,
+.bm-check-tick {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.bm-check-ring {
+  animation: draw 420ms var(--ease-out) 60ms forwards;
+}
+.bm-check-tick {
+  stroke-width: 3.6;
+  animation: draw 300ms var(--ease-out) 380ms forwards;
+}
+
+/* small celebratory burst, fired once with the tick */
+.bm-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bm-burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: burst 640ms var(--ease-out) calc(420ms + var(--delay)) forwards;
+}
+.bm-burst i:nth-child(3n) {
+  border-radius: 50%;
+}
+
+.bm-done-title {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+  animation: rise 300ms var(--ease-out) 300ms both;
+}
+.bm-done-sub {
+  margin: 0 0 18px;
+  color: var(--muted);
+  animation: rise 300ms var(--ease-out) 340ms both;
+}
+.bm-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  max-width: 400px;
+  border-radius: 12px;
+  background: #faf8f3;
+  animation: rise 300ms var(--ease-out) 380ms both;
+}
+.bm-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff4de;
+  color: #8a5a00;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.bm-ref {
+  color: var(--muted);
+  font-size: 13px;
+}
+.bm-amount {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bm-done-actions {
+  grid-template-columns: 1fr;
+  animation: rise 300ms var(--ease-out) 420ms both;
+}
+.bm-done-actions .bm-btn-main {
+  order: -1;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(cos(var(--a)) * var(--d)), calc(sin(var(--a)) * var(--d))) scale(0.4);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 479.98px) {
+  .bm-hero {
+    height: 170px;
+  }
+  .bm-foot,
+  .bm-done-actions {
+    grid-template-columns: 1fr;
+    padding: 14px 18px 18px;
+  }
+  .bm-body {
+    padding: 16px 18px 4px;
+  }
+}
+
+/* Reduced motion: keep the fades and the drawn check, drop movement and the burst */
+@media (prefers-reduced-motion: reduce) {
+  .bm-dialog,
+  .bm-done,
+  .bm-check,
+  .bm-done-title,
+  .bm-done-sub,
+  .bm-receipt,
+  .bm-done-actions {
+    animation-name: fade-in;
+    animation-duration: 160ms;
+    animation-delay: 0ms;
+  }
+  .bm-burst {
+    display: none;
+  }
+  .bm-check-ring,
+  .bm-check-tick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .bm-btn-main,
+  .bm-btn-ghost {
+    transition: none;
+  }
+  .bm-btn-main:active:not(:disabled),
+  .bm-btn-ghost:active:not(:disabled) {
+    transform: none;
+  }
+}

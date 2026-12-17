@@ -1,0 +1,58 @@
+<div class="listing-item listing-item-two h-100 d-flex flex-column">
+  <div class="listing-img" style="height: 250px; overflow: hidden">
+    <div class="slide-images h-100">
+      <a [routerLink]="['/cars', car().slug]" class="h-100 d-block">
+        <img
+          [src]="image()"
+          class="img-fluid h-100 w-100"
+          style="object-fit: cover"
+          [alt]="car().make + ' ' + car().model"
+        />
+      </a>
+    </div>
+    <div class="fav-item">
+      <div class="d-flex align-items-center gap-2">
+        <span class="featured-text">{{ car().category | label: categoryLabels }}</span>
+        @if (car().pricePerDayWithDriver !== null) {
+          <span class="availability">Avec chauffeur</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="listing-content flex-grow-1 d-flex flex-column">
+    <div class="listing-features d-flex align-items-center justify-content-between mb-2">
+      <div class="list-rating">
+        <h3 class="listing-title">
+          <a [routerLink]="['/cars', car().slug]">{{ car().make }} {{ car().model }}</a>
+        </h3>
+      </div>
+      <div>
+        <a [routerLink]="['/cars', car().slug]" class="btn btn-primary btn-sm">Réserver</a>
+      </div>
+    </div>
+    <p class="mb-3">
+      <strong>{{ car().pricePerDay | mad }}</strong> <span>&nbsp;/ jour</span>
+    </p>
+    <div class="listing-details-group mt-auto">
+      <ul>
+        <li>
+          <img src="site/img/icons/car-parts-01.svg" alt="Transmission" />
+          <p>{{ car().transmission }}</p>
+        </li>
+        <li>
+          <img src="site/img/icons/car-parts-02.svg" alt="Kilométrage" />
+          <p>{{ car().mileage ?? 'N/A' }} km</p>
+        </li>
+        <li>
+          <img src="site/img/icons/car-parts-03.svg" alt="Carburant" />
+          <p>{{ car().fuelType }}</p>
+        </li>
+        <li>
+          <img src="site/img/icons/car-parts-05.svg" alt="Année" />
+          <p>{{ car().year }}</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

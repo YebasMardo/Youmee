@@ -1,0 +1,225 @@
+/*
+ * Customer area frame. Dark hero (like the site's banners) with a soft orange glow,
+ * pill tabs, and a full-width content area.
+ */
+:host {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ink: #201f1d;
+  --muted: #5f6368;
+  --accent: #f5a207;
+  display: block;
+}
+.wrap {
+  width: min(100% - 32px, 1120px);
+  margin: 0 auto;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 132px 0 36px; /* the site header sits on top of this */
+  background: linear-gradient(135deg, #1b1a18 0%, #2d2b27 60%, #3a2f1c 100%);
+  color: #fff;
+}
+.hero-glow {
+  position: absolute;
+  right: -120px;
+  top: -140px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(245, 162, 7, 0.45), rgba(245, 162, 7, 0));
+  pointer-events: none;
+}
+.hello {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #d8d6d0;
+  animation: rise 360ms var(--ease-out) both;
+}
+.hello strong {
+  color: #fff;
+  font-weight: 600;
+}
+.headline {
+  position: relative;
+  margin: 0 0 26px;
+  max-width: 760px;
+  font-size: clamp(24px, 3.2vw, 36px);
+  line-height: 1.2;
+  font-weight: 600;
+  color: #fff;
+  animation: rise 360ms var(--ease-out) 40ms both;
+}
+.headline .hl {
+  color: var(--accent);
+}
+.headline .when {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(245, 162, 7, 0.18);
+  border: 1px solid rgba(245, 162, 7, 0.5);
+  color: #ffd28a;
+  font-size: 0.55em;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 680px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  animation: rise 360ms var(--ease-out) both;
+}
+.stat:nth-child(1) {
+  animation-delay: 90ms;
+}
+.stat:nth-child(2) {
+  animation-delay: 130ms;
+}
+.stat:nth-child(3) {
+  animation-delay: 170ms;
+}
+.stat-value {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.stat-wide .stat-value {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.stat-label {
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: #cfcdc6; /* 9:1 on the hero */
+}
+
+/* ---------- Tabs ---------- */
+.tabs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(252, 251, 251, 0.92);
+  border-bottom: 1px solid #ece9e1;
+  backdrop-filter: saturate(1.4) blur(6px);
+}
+.tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs a {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms ease-out;
+}
+.tabs a:active {
+  transform: scale(0.97);
+}
+.tabs a.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabs a:not(.is-active):hover {
+    background: #f1eee7;
+    color: var(--ink);
+  }
+}
+.tabs-extra {
+  display: flex;
+  gap: 16px;
+  flex-shrink: 0;
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
+.page {
+  padding: 28px 0 56px;
+  min-height: 40vh;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .hero {
+    padding-top: 108px;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stat-wide {
+    grid-column: 1 / -1;
+  }
+  .tabs-extra .link:first-child {
+    display: none; /* back-office link: desktop only */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello,
+  .headline,
+  .stat {
+    animation: none;
+  }
+  .tabs a {
+    transition: none;
+  }
+  .tabs a:active {
+    transform: none;
+  }
+}
